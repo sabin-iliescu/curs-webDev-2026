@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="React Basics în română: construiește Liga eroilor cu Vite, componente, JSX, props, state, formulare și un CRUD complet." />
+  <title>17 - React Basics: de la Vite la un CRUD</title>
+  <link rel="stylesheet" href="javascript-basics.css" />
+  <style>
+    .harta-lectiei { padding-left: 22px; }
+    .harta-lectiei li, nav li { margin: 7px 0; }
+    .sursa, .eticheta { font-size: 14px; }
+    .verificare { padding: 12px; background: #faf5ff; border-left: 4px solid #67328f; }
+    .flux { display: flex; flex-wrap: wrap; gap: 8px 28px; padding-left: 24px; }
+    .flux li { padding: 8px; background: #faf5ff; border-radius: 5px; }
+    .lista-verificare li { margin-bottom: 10px; }
+    .actiuni-cod { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -6px 0 16px; }
+    .actiuni-cod button { font-size: 14px; }
+    .actiuni-cod span { font-size: 14px; overflow-wrap: anywhere; }
+    .fisier > summary { overflow-wrap: anywhere; }
+    .rezolvare > summary { padding: 8px 12px; color: white; background: #67328f; border-radius: 5px; min-height: 44px; }
+    kbd { padding: 2px 5px; border: 1px solid #aaa; border-radius: 3px; background: white; }
+    @media print {
+      .actiuni-cod { display: none; }
+      body { max-width: none; margin: 0; background: white; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+      pre code { overflow-wrap: anywhere; }
+      main > section { break-inside: auto; }
+    }
+  </style>
+</head>
+<body>
+<header id="sus">
+  <p><a href="Objects-Classes-OOP.html">&larr; Înapoi la lecția 16 - Objects, Classes și OOP</a></p>
+  <p><a href="index.html">Toate lecțiile</a></p>
+  <h1>17 - React Basics: de la Vite la un CRUD</h1>
+  <p>Construim <strong>Liga eroilor</strong>, pas cu pas: întâi afișăm un erou, apoi o echipă, alegem un erou și ajungem la un catalog pe care îl putem modifica.</p>
+  <p>Ideea de proiect care crește odată cu lecția este inspirată de <a href="https://v17.angular.io/tutorial/tour-of-heroes">Angular Tour of Heroes</a>. Aici construim implementarea în React, cu funcții, JSX și Hooks.</p>
+  <ul class="harta-lectiei">
+    <li><strong>Prima parte · pașii 1–7:</strong> Vite, componente, JSX, props, liste, state și căutare.</li>
+    <li><strong>A doua parte · pașii 8–11:</strong> date comune, formulare și un CRUD complet.</li>
+    <li><strong>A treia parte · pașii 12–16:</strong> efecte, persistență opțională, legătura cu AJAX, verificări și teme.</li>
+  </ul>
+  <p>Înainte să începi, recapitulează <a href="ES6.html">destructurarea, spread, modulele și metodele de array</a>. Ai nevoie și de funcții, obiecte și evenimente. Exemplele folosesc JavaScript; nu presupun că știi React.</p>
+  <nav aria-label="Părțile lecției"><ol><li><a href="#proiect">Create Your React App with Vite</a></li>
+<li><a href="#fisiere">Ce fișiere avem și cum ajunge React în pagină?</a></li>
+<li><a href="#jsx">Prima componentă și JSX</a></li>
+<li><a href="#props">Props: trimitem date unei componente</a></li>
+<li><a href="#liste">Liste, map și key</a></li>
+<li><a href="#state">Evenimente, useState și afișare condiționată</a></li>
+<li><a href="#formulare">Un input controlat și căutarea</a></li>
+<li><a href="#arhitectura">Unde ținem state-ul? În părintele comun</a></li>
+<li><a href="#create">Create: formularul și adăugarea</a></li>
+<li><a href="#update-delete">Update și Delete: map și filter</a></li>
+<li><a href="#crud-complet">Asamblăm CRUD-ul complet</a></li>
+<li><a href="#efecte">useEffect: sincronizăm cu ceva din afara React</a></li>
+<li><a href="#persistenta">Pas suplimentar: păstrăm eroii după refresh</a></li>
+<li><a href="#api">Legătura cu AJAX: încărcare, rezultat și eroare</a></li>
+<li><a href="#verificare">Verificare, build și greșeli frecvente</a></li>
+<li><a href="#teme">Două teme cu rezolvări</a></li></ol></nav>
+  <p class="nota">Lucrează în ordine. Unde scrie „înlocuiește”, blocul este un fișier complet. Fragmentele explicative spun unde se folosesc. La <a href="#crud-complet">pasul 11</a> ai toate fișierele CRUD-ului reunite, pentru comparație. Lecția este gândită pentru mai multe întâlniri, cu timp pentru exercițiu între etape.</p>
+  <noscript><p class="nota">Explicațiile și codul se citesc și fără JavaScript. Butoanele de copiere și descărcare necesită JavaScript; poți selecta și copia manual codul.</p></noscript>
+</header>
+<main>
+<section id="proiect">
+<h2>1. Create Your React App with Vite</h2>
+
+<p>Construim <strong>Liga eroilor</strong>, un catalog în care putem citi, adăuga, modifica și șterge eroi. Aceste patru operații formează un <strong>CRUD</strong>: Create, Read, Update, Delete.</p>
+<p><strong>React</strong> este biblioteca pentru interfață. <strong>Vite</strong> pornește serverul de dezvoltare și pregătește fișierele pentru publicare. <strong>Node.js</strong> rulează uneltele pe calculator, iar <strong>npm</strong> instalează pachetele. Aplicația noastră React rulează în browser.</p>
+<ol>
+<li>Instalează o versiune LTS de <a href="https://nodejs.org/en/download">Node.js</a> compatibilă cu Vite, apoi redeschide terminalul. Documentația Vite indică minimum Node 20.19+ sau 22.12+; o versiune LTS mai nouă compatibilă este potrivită.</li>
+<li>În terminalul din VS Code verifică instalarea:</li>
+</ol>
+<pre><code class="language-bash">node -v
+npm -v</code></pre>
+<p>Deschide în terminal directorul în care îți ții exercițiile. Creează proiectul într-un <strong>director nou</strong>:</p>
+<pre><code class="language-bash">npm create vite@latest liga-eroilor -- --template react
+cd liga-eroilor
+npm install
+npm run dev</code></pre>
+<p>Dacă npm cere permisiunea de a instala <code>create-vite</code>, confirmă. Dacă asistentul propune pornirea automată, poți alege să faci instalarea și pornirea manual, cu ultimele două comenzi. Template-ul <code>react</code> folosește JavaScript și JSX.</p>
+<p>Deschide adresa afișată în terminal, de obicei <code>http://localhost:5173</code>. Păstrează terminalul deschis; <kbd>Ctrl</kbd> + <kbd>C</kbd> oprește serverul. După o pauză, intră din nou în <code>liga-eroilor</code> și rulează <code>npm run dev</code>.</p>
+<p class="nota">Fișierul acestei lecții se citește direct în browser. Codul React se scrie în proiectul <code>liga-eroilor</code> și se deschide prin serverul Vite. JSX nu rulează prin dublu click pe un fișier <code>.jsx</code>.</p><p class="verificare"><strong>Verifică:</strong> vezi ecranul inițial Vite + React. Dacă portul 5173 este ocupat, folosește adresa pe care o afișează terminalul.</p><p class="sursa">De citit: <a href="https://vite.dev/guide/">Vite: Getting Started</a>.</p>
+</section>
+
+<section id="fisiere">
+<h2>2. Ce fișiere avem și cum ajunge React în pagină?</h2>
+<pre><code class="language-text">liga-eroilor/
+├── index.html         ← pagina care conține #root
+├── package.json       ← pachete și comenzi npm
+├── vite.config.js     ← configurarea Vite
+└── src/
+    ├── main.jsx       ← pornește React și importă CSS
+    ├── App.jsx        ← componenta principală
+    └── index.css      ← stilurile aplicației</code></pre>
+<p><code>index.html</code> conține un element <code>&lt;div id="root"&gt;&lt;/div&gt;</code> și încarcă <code>src/main.jsx</code>. React gestionează interfața din acel element.</p>
+<p><strong>Înlocuiește <code>src/main.jsx</code> cu:</strong></p>
+<pre><code class="language-jsx">import { StrictMode } from &quot;react&quot;;
+import { createRoot } from &quot;react-dom/client&quot;;
+import App from &quot;./App.jsx&quot;;
+import &quot;./index.css&quot;;
+
+createRoot(document.getElementById(&quot;root&quot;)).render(
+  &lt;StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/StrictMode&gt;
+);</code></pre>
+<p><code>createRoot(...).render(...)</code> afișează componenta <code>App</code>. <code>StrictMode</code> activează verificări suplimentare în dezvoltare. Păstrează-l; revenim la el când discutăm efectele.</p>
+<p>Pentru aspectul tuturor etapelor, copiază acum <a href="#fisier-css">CSS-ul complet de la pasul 11</a> în <code>src/index.css</code>. Următorul pas înlocuiește <code>App.jsx</code>, inclusiv importul inițial <code>App.css</code>. Fișierele Vite nefolosite, precum logo-urile și <code>App.css</code>, pot rămâne sau pot fi șterse.</p>
+<p>În <code>index.html</code> setează <code>&lt;html lang="ro"&gt;</code> și <code>&lt;title&gt;Liga eroilor&lt;/title&gt;</code>. Păstrează elementul root și scriptul de intrare.</p>
+<ol class="flux"><li>index.html</li><li>main.jsx</li><li>&lt;App /&gt;</li><li>interfața din #root</li></ol>
+<p class="nota"><code>import</code> și <code>export</code> sunt module JavaScript, din lecția ES6. Un <code>export default</code> se importă fără acolade; un export numit, precum <code>useState</code>, se importă cu acolade.</p>
+</section>
+
+<section id="jsx">
+<h2>3. Prima componentă și JSX</h2>
+
+<p>O <strong>componentă</strong> este o funcție care descrie o parte din interfață. Numele ei începe cu literă mare. Când React o randează, apelează funcția pentru a calcula ce trebuie afișat.</p>
+<p><strong>Înlocuiește integral <code>src/App.jsx</code>:</strong></p>
+<pre><code class="language-jsx">export default function App() {
+  const teamName = &quot;Liga eroilor&quot;;
+  const hero = { name: &quot;Luna&quot;, power: &quot;Controlează lumina&quot; };
+
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;{teamName}&lt;/h1&gt;
+      &lt;section className=&quot;hero-card&quot;&gt;
+        &lt;h2&gt;{hero.name}&lt;/h2&gt;
+        &lt;p&gt;Superputere: {hero.power}&lt;/p&gt;
+      &lt;/section&gt;
+    &lt;/main&gt;
+  );
+}</code></pre>
+<p><strong>JSX</strong> seamănă cu HTML, dar este o extensie de sintaxă JavaScript. Uneltele proiectului îl transformă în cod pe care browserul îl poate executa.</p>
+<ul>
+<li>Scriem <code>className</code> pentru clasa CSS și <code>htmlFor</code> pentru legătura unui label cu un input.</li>
+<li>Închidem toate elementele: <code>&lt;input /&gt;</code>, <code>&lt;img /&gt;</code>.</li>
+<li>Returnăm un singur element părinte. Putem folosi <code>&lt;&gt;...&lt;/&gt;</code>, un <strong>Fragment</strong>, dacă nu vrem un element suplimentar în DOM.</li>
+<li>Acoladele includ expresii JavaScript: <code>{hero.name}</code>, <code>{2 + 3}</code>. Un obiect întreg, precum <code>{hero}</code>, nu poate fi afișat direct ca text.</li>
+<li>Comentariile din JSX au forma <code>{/* un comentariu */}</code>.</li>
+</ul>
+<p class="verificare"><strong>Verifică:</strong> schimbă numele eroului în cod și salvează. Pagina se actualizează. Explică diferența dintre <code>&lt;App /&gt;</code> și <code>&lt;main&gt;</code>.</p><p class="sursa">De citit: <a href="https://react.dev/learn/writing-markup-with-jsx">React: Writing Markup with JSX</a>.</p>
+</section>
+
+<section id="props">
+<h2>4. Props: trimitem date unei componente</h2>
+
+<p>Extragem prezentarea eroului într-o componentă. <strong>Props</strong> sunt datele primite de la părinte. <code>{ hero }</code> din parametri este destructurarea unui obiect, ca în JavaScript.</p>
+<p><strong>Creează directorul <code>src/components</code>, apoi fișierul <code>HeroCard.jsx</code> în el:</strong></p>
+<pre><code class="language-jsx">export default function HeroCard({ hero }) {
+  return (
+    &lt;article className=&quot;hero-card&quot;&gt;
+      &lt;h2&gt;{hero.name}&lt;/h2&gt;
+      &lt;p&gt;Superputere: {hero.power}&lt;/p&gt;
+    &lt;/article&gt;
+  );
+}</code></pre><p><strong>Înlocuiește <code>src/App.jsx</code>:</strong></p><pre><code class="language-jsx">import HeroCard from &quot;./components/HeroCard.jsx&quot;;
+
+export default function App() {
+  const luna = { name: &quot;Luna&quot;, power: &quot;Controlează lumina&quot; };
+  const atlas = { name: &quot;Atlas&quot;, power: &quot;Ridică obiecte grele&quot; };
+
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;Liga eroilor&lt;/h1&gt;
+      &lt;section&gt;
+        &lt;HeroCard hero={luna} /&gt;
+        &lt;HeroCard hero={atlas} /&gt;
+      &lt;/section&gt;
+    &lt;/main&gt;
+  );
+}</code></pre>
+<p><code>App</code> este părintele, iar cele două <code>HeroCard</code> sunt instanțe ale aceleiași componente. Fiecare primește propriile date.</p>
+<p class="nota">Props se citesc. Componenta copil nu schimbă <code>hero.name</code> direct. Când va dori o modificare, va apela o funcție primită de la părinte.</p>
+<details><summary>Compoziție și prop-ul children, pe un exemplu mic</summary>
+<p>Componentele pot primi și conținut între taguri. Acesta este disponibil prin <code>children</code>. Exemplu independent, de citit:</p>
+<pre><code class="language-jsx">function Panel({ title, children }) {
+  return (
+    &lt;section&gt;
+      &lt;h2&gt;{title}&lt;/h2&gt;
+      {children}
+    &lt;/section&gt;
+  );
+}
+
+// În JSX-ul unui părinte:
+// &lt;Panel title=&quot;Echipa&quot;&gt;&lt;p&gt;Avem trei eroi.&lt;/p&gt;&lt;/Panel&gt;</code></pre></details><p class="verificare"><strong>Verifică:</strong> vezi doi eroi cu aceeași structură. Schimbarea JSX-ului din HeroCard se aplică ambelor carduri.</p><p class="sursa">De citit: <a href="https://react.dev/learn/passing-props-to-a-component">React: Passing Props to a Component</a>.</p>
+</section>
+
+<section id="liste">
+<h2>5. Liste, map și key</h2>
+
+<p>Într-un catalog, datele vin într-un array. <code>map</code> transformă fiecare obiect într-un element de interfață.</p>
+<p><strong>Creează <code>src/data.js</code>:</strong></p>
+<pre><code class="language-js">export const initialHeroes = [
+  { id: &quot;h1&quot;, name: &quot;Luna&quot;, power: &quot;Controlează lumina&quot; },
+  { id: &quot;h2&quot;, name: &quot;Atlas&quot;, power: &quot;Ridică obiecte grele&quot; },
+  { id: &quot;h3&quot;, name: &quot;Nova&quot;, power: &quot;Zboară&quot; }
+];</code></pre><p><strong>Înlocuiește <code>src/App.jsx</code>. Păstrează HeroCard de la pasul 4:</strong></p><pre><code class="language-jsx">import HeroCard from &quot;./components/HeroCard.jsx&quot;;
+import { initialHeroes } from &quot;./data.js&quot;;
+
+export default function App() {
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;Liga eroilor&lt;/h1&gt;
+      &lt;section&gt;
+        {initialHeroes.map(hero =&gt; (
+          &lt;HeroCard key={hero.id} hero={hero} /&gt;
+        ))}
+      &lt;/section&gt;
+    &lt;/main&gt;
+  );
+}</code></pre>
+<p><code>key</code> îi spune lui React care element este care când lista se modifică. Folosim un ID stabil și unic între elementele aceleiași liste. Numele nu este un ID bun: doi eroi pot avea același nume.</p>
+<p>Nu generăm cheia cu <code>Math.random()</code> în timpul randării și nu folosim indexul din array pentru o listă în care adăugăm sau ștergem. Cheia se pune pe elementul întors direct din <code>map</code>. Ea nu este transmisă ca prop obișnuit; ID-ul eroului rămâne disponibil prin <code>hero.id</code>.</p>
+<p class="verificare"><strong>Verifică:</strong> adaugă un al patrulea obiect în data.js, cu alt ID. Apare un card nou fără să mai copiezi JSX.</p><p class="sursa">De citit: <a href="https://react.dev/learn/rendering-lists">React: Rendering Lists</a>.</p>
+</section>
+
+<section id="state">
+<h2>6. Evenimente, useState și afișare condiționată</h2>
+
+<p>O variabilă locală obișnuită nu îi cere lui React să actualizeze ecranul. <strong>State</strong> păstrează informația între randări; setterul ei cere o nouă randare.</p>
+<p><strong>Înlocuiește <code>src/App.jsx</code>:</strong></p>
+<pre><code class="language-jsx">import { useState } from &quot;react&quot;;
+import { initialHeroes } from &quot;./data.js&quot;;
+import HeroCard from &quot;./components/HeroCard.jsx&quot;;
+
+export default function App() {
+  const [selectedId, setSelectedId] = useState(null);
+  const selectedHero = initialHeroes.find(hero =&gt; hero.id === selectedId);
+
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;Liga eroilor&lt;/h1&gt;
+      &lt;section&gt;
+        &lt;ul className=&quot;hero-list&quot;&gt;
+          {initialHeroes.map(hero =&gt; (
+            &lt;li key={hero.id}&gt;
+              &lt;button type=&quot;button&quot; onClick={() =&gt; setSelectedId(hero.id)}&gt;
+                {hero.name}
+              &lt;/button&gt;
+            &lt;/li&gt;
+          ))}
+        &lt;/ul&gt;
+        {selectedHero ? (
+          &lt;HeroCard hero={selectedHero} /&gt;
+        ) : (
+          &lt;p&gt;Selectează un erou pentru a-i vedea detaliile.&lt;/p&gt;
+        )}
+      &lt;/section&gt;
+    &lt;/main&gt;
+  );
+}</code></pre>
+<p><code>useState(null)</code> întoarce valoarea curentă și o funcție care o actualizează. La început nu avem selecție. La click salvăm ID-ul; React apelează din nou App și calculează detaliile din nou.</p>
+<ol class="flux"><li>click pe Luna</li><li>setSelectedId("h1")</li><li>React randează</li><li>apar detaliile</li></ol>
+<p><code>condiție ? A : B</code> alege ce afișăm. Pentru conținut care apare doar uneori putem folosi <code>{selectedHero &amp;&amp; &lt;HeroCard hero={selectedHero} /&gt;}</code>. Folosește condiții booleene explicite pentru numere: <code>heroes.length &gt; 0 &amp;&amp; ...</code>, ca să nu afișezi accidental <code>0</code>.</p>
+<p class="nota"><code>onClick={() =&gt; setSelectedId(hero.id)}</code> transmite o funcție. <code>onClick={setSelectedId(hero.id)}</code> ar apela setterul chiar în timpul randării și poate produce o buclă.</p>
+<h3>Două reguli pentru Hooks</h3>
+<p><code>useState</code> și <code>useEffect</code> sunt <strong>Hooks</strong>. Se apelează la nivelul de sus al componentei, înainte de eventuale return-uri condiționate, în aceeași ordine la fiecare randare. Nu le pune în <code>if</code>, bucle sau handlerul de click. În această lecție le folosim doar în componente funcționale.</p>
+<h3>State-ul este o fotografie a randării curente</h3>
+<pre><code class="language-jsx">// Fragment explicativ: în interiorul unui handler din App.
+setSelectedId(&quot;h1&quot;);
+console.log(selectedId); // Valoarea din randarea curentă, nu imediat &quot;h1&quot;.</code></pre>
+<p>Setterul pregătește următoarea randare. Nu rescrie variabila pe care o folosește handlerul deja pornit. Când o valoare nouă depinde de cea anterioară, folosim forma funcțională: <code>setCount(current =&gt; current + 1)</code>.</p>
+<p class="verificare"><strong>Verifică:</strong> inițial apare mesajul de selecție. La click pe fiecare erou apar numele și superputerea lui, fără reîncărcarea paginii.</p><p class="sursa">De citit: <a href="https://react.dev/learn/state-as-a-snapshot">React: State as a Snapshot</a>.</p><p class="sursa">De citit: <a href="https://react.dev/reference/react/useState">React: useState</a>.</p>
+</section>
+
+<section id="formulare">
+<h2>7. Un input controlat și căutarea</h2>
+
+<p>Un <strong>input controlat</strong> primește valoarea din state și o actualizează prin <code>onChange</code>. Pentru un câmp text pornim de la <code>""</code>, nu de la undefined. <code>event.target.value</code> conține textul introdus.</p>
+<p>La versiunea de la pasul 6, adaugă după primul useState:</p>
+<pre><code class="language-jsx">const [query, setQuery] = useState(&quot;&quot;);
+const visibleHeroes = initialHeroes.filter(hero =&gt;
+  hero.name.toLowerCase().includes(query.trim().toLowerCase())
+);</code></pre><p>În JSX, înaintea listei, adaugă:</p><pre><code class="language-jsx">&lt;label htmlFor=&quot;search&quot;&gt;Caută după nume&lt;/label&gt;
+&lt;input id=&quot;search&quot; value={query} onChange={event =&gt; setQuery(event.target.value)} /&gt;
+&lt;p&gt;{visibleHeroes.length} eroi găsiți&lt;/p&gt;
+{visibleHeroes.length === 0 &amp;&amp; &lt;p&gt;Niciun erou nu se potrivește.&lt;/p&gt;}</code></pre><p>În lista JSX înlocuiește <code>initialHeroes.map</code> cu <code>visibleHeroes.map</code>.</p>
+<details><summary>App.jsx complet după adăugarea căutării</summary><pre><code class="language-jsx">import { useState } from &quot;react&quot;;
+import { initialHeroes } from &quot;./data.js&quot;;
+import HeroCard from &quot;./components/HeroCard.jsx&quot;;
+
+export default function App() {
+  const [selectedId, setSelectedId] = useState(null);
+  const [query, setQuery] = useState(&quot;&quot;);
+  const visibleHeroes = initialHeroes.filter(hero =&gt;
+    hero.name.toLowerCase().includes(query.trim().toLowerCase())
+  );
+  const selectedHero = initialHeroes.find(hero =&gt; hero.id === selectedId);
+
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;Liga eroilor&lt;/h1&gt;
+      &lt;section&gt;
+        &lt;label htmlFor=&quot;search&quot;&gt;Caută după nume&lt;/label&gt;
+        &lt;input id=&quot;search&quot; value={query} onChange={event =&gt; setQuery(event.target.value)} /&gt;
+        &lt;p&gt;{visibleHeroes.length} eroi găsiți&lt;/p&gt;
+        {visibleHeroes.length === 0 &amp;&amp; &lt;p&gt;Niciun erou nu se potrivește.&lt;/p&gt;}
+        &lt;ul className=&quot;hero-list&quot;&gt;
+          {visibleHeroes.map(hero =&gt; (
+            &lt;li key={hero.id}&gt;
+              &lt;button type=&quot;button&quot; onClick={() =&gt; setSelectedId(hero.id)}&gt;
+                {hero.name}
+              &lt;/button&gt;
+            &lt;/li&gt;
+          ))}
+        &lt;/ul&gt;
+        {selectedHero ? (
+          &lt;HeroCard hero={selectedHero} /&gt;
+        ) : (
+          &lt;p&gt;Selectează un erou pentru a-i vedea detaliile.&lt;/p&gt;
+        )}
+      &lt;/section&gt;
+    &lt;/main&gt;
+  );
+}</code></pre></details>
+<p><code>query</code> este state. <code>visibleHeroes</code> se calculează din datele existente, la fiecare randare. Nu îl punem într-un al doilea state. Același lucru este valabil pentru eroul selectat: păstrăm ID-ul și căutăm obiectul în lista curentă.</p>
+<p class="nota">Căutarea ignoră literele mari și spațiile de la capete. Selecția rămâne vizibilă în detalii chiar dacă filtrul ascunde numele din listă. Sunt două alegeri independente ale utilizatorului.</p><p class="verificare"><strong>Verifică:</strong> scrie <code>LU</code>: rămâne Luna. Scrie <code>zzz</code>: apare mesajul pentru zero rezultate. Șterge textul: reapar toți eroii.</p><p class="sursa">De citit: <a href="https://react.dev/learn/you-might-not-need-an-effect">React: You Might Not Need an Effect</a>.</p>
+</section>
+
+<section id="arhitectura">
+<h2>8. Unde ținem state-ul? În părintele comun</h2>
+
+<p>Lista, detaliile și formularul trebuie să lucreze cu aceeași colecție de eroi. Păstrăm colecția în <code>App</code>, părintele lor comun. Acesta este <strong>lifting state up</strong>.</p>
+<pre><code class="language-text">App — heroes, selectedId, query, editingId, form, error
+├── HeroList     ← heroes, selectedId, onSelect
+├── HeroDetails  ← hero, onEdit, onDelete
+└── HeroForm     ← form, error, isEditing, onChange, onSave, onCancel</code></pre>
+<p><strong>Datele coboară prin props.</strong> Copilul anunță o acțiune apelând un callback primit prin props. Părintele actualizează state-ul, iar noua valoare ajunge la copii.</p>
+<pre><code class="language-jsx">// În JSX-ul părintelui:
+&lt;HeroList heroes={heroes} selectedId={selectedId} onSelect={setSelectedId} /&gt;
+
+// În JSX-ul copilului, pentru fiecare erou:
+&lt;button type=&quot;button&quot; onClick={() =&gt; onSelect(hero.id)}&gt;{hero.name}&lt;/button&gt;</code></pre>
+<p><code>onSelect</code> este un nume ales de noi pentru un prop care conține o funcție. <code>onClick</code> este evenimentul React al butonului. Numele cu prefixul <code>on</code> fac intenția ușor de citit.</p>
+<p>Formularul final este controlat de App. <code>form</code> ține textul în lucru, iar <code>heroes</code> ține datele salvate. Astfel, scrierea în formular nu modifică eroul înainte să apăsăm „Salvează”. <code>editingId === null</code> înseamnă că adăugăm un erou nou.</p>
+<p class="nota">Pașii 9–10 explică fragmentele CRUD. Nu le lipi la întâmplare în versiunea de la pasul 7. La pasul 11 înlocuim App și adăugăm cele trei componente, cu toate importurile și funcțiile legate între ele.</p><p class="sursa">De citit: <a href="https://react.dev/learn/sharing-state-between-components">React: Sharing State Between Components</a>.</p>
+</section>
+
+<section id="create">
+<h2>9. Create: formularul și adăugarea</h2>
+
+<p>Până acum, colecția era constantă. Pentru CRUD o mutăm în state, în App:</p>
+<pre><code class="language-jsx">const [heroes, setHeroes] = useState(initialHeroes);
+const [form, setForm] = useState({ name: &quot;&quot;, power: &quot;&quot; });</code></pre>
+<p>Ambele câmpuri sunt controlate. La o tastă nouă construim un obiect nou pentru formular, păstrând celălalt câmp:</p>
+<pre><code class="language-jsx">// Fragment din HeroForm; onChange este callbackul primit de la App.
+&lt;input
+  value={form.name}
+  onChange={event =&gt; onChange({ ...form, name: event.target.value })}
+/&gt;</code></pre>
+<p><code>...form</code> copiază proprietățile, apoi <code>name</code> înlocuiește doar numele. În varianta completă adăugăm label, ID și validare.</p>
+<p>Formularul folosește <code>onSubmit</code>, astfel încât funcționează și la Enter. <code>event.preventDefault()</code> împiedică trimiterea HTML obișnuită, care ar naviga sau reîncărca pagina. Butoanele care nu trimit formularul primesc <code>type="button"</code>.</p>
+<pre><code class="language-jsx">// În HeroForm:
+function handleSubmit(event) {
+  event.preventDefault();
+  onSave();
+}
+
+// În handleSave din App, după validare:
+const newHero = { id: crypto.randomUUID(), name, power };
+setHeroes(current =&gt; [...current, newHero]);</code></pre>
+<p><code>name</code> și <code>power</code> sunt textele curățate cu <code>trim()</code>. Cerem minimum două caractere. <code>required</code> și <code>minLength</code> ajută în browser, iar verificarea din handler respinge și valori alcătuite din spații.</p>
+<p>Generăm ID-ul o singură dată, la creare, înaintea funcției de actualizare. <code>crypto.randomUUID()</code> este disponibil pe localhost și HTTPS. Updaterul primește colecția curentă și întoarce una nouă; nu modifică array-ul existent.</p>
+<p class="nota">Nu folosim <code>heroes.push(newHero)</code> și nu atribuim direct <code>form.name = ...</code>. În React tratăm array-urile și obiectele din state ca valori care se înlocuiesc cu versiuni noi.</p><p class="sursa">De citit: <a href="https://react.dev/learn/updating-arrays-in-state">React: Updating Arrays in State</a>.</p>
+</section>
+
+<section id="update-delete">
+<h2>10. Update și Delete: map și filter</h2>
+
+<p>La „Editează” copiem datele eroului în formular și păstrăm separat ID-ul lui:</p>
+<pre><code class="language-jsx">function handleEdit(hero) {
+  setSelectedId(hero.id);
+  setEditingId(hero.id);
+  setForm({ name: hero.name, power: hero.power });
+  setError(&quot;&quot;);
+}</code></pre>
+<p>La salvare, dacă avem un editingId, înlocuim doar eroul corespunzător. ID-ul rămâne același.</p>
+<pre><code class="language-jsx">setHeroes(current =&gt; current.map(hero =&gt;
+  hero.id === editingId ? { ...hero, name, power } : hero
+));</code></pre>
+<p>La ștergere păstrăm doar eroii cu alt ID:</p>
+<pre><code class="language-jsx">function handleDelete(id) {
+  setHeroes(current =&gt; current.filter(hero =&gt; hero.id !== id));
+  if (selectedId === id) setSelectedId(null);
+  if (editingId === id) resetForm();
+}</code></pre>
+<p>Curățăm și selecția, și formularul, dacă se refereau la eroul șters. <code>resetForm()</code> golește câmpurile, mesajul de eroare și editingId. „Anulează editarea” apelează aceeași funcție și lasă datele salvate intacte.</p>
+<div class="tabel-container"><table><caption>CRUD în state</caption><thead><tr><th scope="col">Operație</th><th scope="col">Codul esențial</th><th scope="col">Ce produce</th></tr></thead><tbody>
+<tr><td>Create</td><td><code>[...current, newHero]</code></td><td>O listă nouă cu un erou în plus</td></tr>
+<tr><td>Read</td><td><code>map / find / filter</code></td><td>Lista, detaliile și rezultatele căutării</td></tr>
+<tr><td>Update</td><td><code>current.map(...)</code></td><td>O listă nouă, cu obiectul ales înlocuit</td></tr>
+<tr><td>Delete</td><td><code>current.filter(...)</code></td><td>O listă nouă, fără obiectul ales</td></tr>
+</tbody></table></div>
+<p class="nota">În acest exercițiu, „Șterge” elimină imediat eroul din state. Înainte de pasul de persistență, reîncărcarea paginii readuce datele din data.js.</p>
+</section>
+
+<section id="crud-complet">
+<h2>11. Asamblăm CRUD-ul complet</h2>
+
+<p>Acum legăm totul. În proiectul creat cu Vite, creează sau înlocuiește <strong>cele șapte fișiere de mai jos</strong>. Codul este complet. Componenta HeroCard de la etapele anterioare nu mai este folosită; o poți păstra pentru comparație.</p>
+<p>Fișierele rămân în directoarele indicate. Butonul „Descarcă fișierul” salvează fișierul cu numele său; mută-l apoi în directorul indicat de titlu. Nu înlocui <code>package.json</code> sau configurarea Vite.</p>
+<details class="fisier"><summary>src/App.jsx — fișier complet</summary><pre><code class="language-jsx" data-filename="src/App.jsx">import { useState } from &quot;react&quot;;
+import { initialHeroes } from &quot;./data.js&quot;;
+import HeroList from &quot;./components/HeroList.jsx&quot;;
+import HeroDetails from &quot;./components/HeroDetails.jsx&quot;;
+import HeroForm from &quot;./components/HeroForm.jsx&quot;;
+
+const emptyForm = { name: &quot;&quot;, power: &quot;&quot; };
+
+export default function App() {
+  const [heroes, setHeroes] = useState(initialHeroes);
+  const [selectedId, setSelectedId] = useState(null);
+  const [query, setQuery] = useState(&quot;&quot;);
+  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [error, setError] = useState(&quot;&quot;);
+
+  const selectedHero = heroes.find(hero =&gt; hero.id === selectedId);
+  const visibleHeroes = heroes.filter(hero =&gt;
+    hero.name.toLowerCase().includes(query.trim().toLowerCase())
+  );
+
+  function resetForm() {
+    setEditingId(null);
+    setForm(emptyForm);
+    setError(&quot;&quot;);
+  }
+
+  function handleFormChange(nextForm) {
+    setForm(nextForm);
+    setError(&quot;&quot;);
+  }
+
+  function handleSave() {
+    const name = form.name.trim();
+    const power = form.power.trim();
+
+    if (name.length &lt; 2 || power.length &lt; 2) {
+      setError(&quot;Numele și superputerea trebuie să aibă cel puțin 2 caractere, fără spațiile de la capete.&quot;);
+      return;
+    }
+
+    if (editingId === null) {
+      const newHero = { id: crypto.randomUUID(), name, power };
+      setHeroes(current =&gt; [...current, newHero]);
+      setSelectedId(newHero.id);
+    } else {
+      setHeroes(current =&gt; current.map(hero =&gt;
+        hero.id === editingId ? { ...hero, name, power } : hero
+      ));
+      setSelectedId(editingId);
+    }
+
+    setQuery(&quot;&quot;);
+    resetForm();
+  }
+
+  function handleEdit(hero) {
+    setSelectedId(hero.id);
+    setEditingId(hero.id);
+    setForm({ name: hero.name, power: hero.power });
+    setError(&quot;&quot;);
+  }
+
+  function handleDelete(id) {
+    setHeroes(current =&gt; current.filter(hero =&gt; hero.id !== id));
+    if (selectedId === id) setSelectedId(null);
+    if (editingId === id) resetForm();
+  }
+
+  return (
+    &lt;main&gt;
+      &lt;header&gt;
+        &lt;h1&gt;Liga eroilor&lt;/h1&gt;
+        &lt;p&gt;Un catalog construit cu React.&lt;/p&gt;
+        &lt;p role=&quot;status&quot;&gt;{visibleHeroes.length} din {heroes.length} eroi afișați&lt;/p&gt;
+      &lt;/header&gt;
+
+      &lt;section aria-labelledby=&quot;list-title&quot;&gt;
+        &lt;h2 id=&quot;list-title&quot;&gt;Eroii echipei&lt;/h2&gt;
+        &lt;label htmlFor=&quot;search&quot;&gt;Caută după nume&lt;/label&gt;
+        &lt;input id=&quot;search&quot; value={query} onChange={event =&gt; setQuery(event.target.value)} /&gt;
+        &lt;HeroList heroes={visibleHeroes} selectedId={selectedId} onSelect={setSelectedId} /&gt;
+      &lt;/section&gt;
+
+      &lt;section aria-labelledby=&quot;details-title&quot;&gt;
+        &lt;h2 id=&quot;details-title&quot;&gt;Detalii&lt;/h2&gt;
+        &lt;HeroDetails hero={selectedHero} onEdit={handleEdit} onDelete={handleDelete} /&gt;
+      &lt;/section&gt;
+
+      &lt;section aria-label=&quot;Formular erou&quot;&gt;
+        &lt;HeroForm
+          form={form}
+          error={error}
+          isEditing={editingId !== null}
+          onChange={handleFormChange}
+          onSave={handleSave}
+          onCancel={resetForm}
+        /&gt;
+      &lt;/section&gt;
+    &lt;/main&gt;
+  );
+}</code></pre></details><details class="fisier"><summary>src/components/HeroList.jsx — fișier complet</summary><pre><code class="language-jsx" data-filename="src/components/HeroList.jsx">export default function HeroList({ heroes, selectedId, onSelect }) {
+  if (heroes.length === 0) {
+    return &lt;p&gt;Nu există eroi de afișat. Adaugă unul sau schimbă căutarea.&lt;/p&gt;;
+  }
+
+  return (
+    &lt;ul className=&quot;hero-list&quot;&gt;
+      {heroes.map(hero =&gt; (
+        &lt;li key={hero.id}&gt;
+          &lt;button
+            type=&quot;button&quot;
+            className={hero.id === selectedId ? &quot;selected&quot; : &quot;secondary&quot;}
+            aria-pressed={hero.id === selectedId}
+            onClick={() =&gt; onSelect(hero.id)}
+          &gt;
+            {hero.name}
+          &lt;/button&gt;
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre></details><details class="fisier"><summary>src/components/HeroDetails.jsx — fișier complet</summary><pre><code class="language-jsx" data-filename="src/components/HeroDetails.jsx">export default function HeroDetails({ hero, onEdit, onDelete }) {
+  if (!hero) {
+    return &lt;p&gt;Selectează un erou pentru a-i vedea detaliile.&lt;/p&gt;;
+  }
+
+  return (
+    &lt;article aria-labelledby=&quot;hero-title&quot;&gt;
+      &lt;h3 id=&quot;hero-title&quot;&gt;{hero.name}&lt;/h3&gt;
+      &lt;p&gt;Superputere: {hero.power}&lt;/p&gt;
+      &lt;div className=&quot;actions&quot;&gt;
+        &lt;button type=&quot;button&quot; onClick={() =&gt; onEdit(hero)}&gt;
+          Editează
+        &lt;/button&gt;
+        &lt;button type=&quot;button&quot; className=&quot;secondary&quot; onClick={() =&gt; onDelete(hero.id)}&gt;
+          Șterge
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/article&gt;
+  );
+}</code></pre></details><details class="fisier"><summary>src/components/HeroForm.jsx — fișier complet</summary><pre><code class="language-jsx" data-filename="src/components/HeroForm.jsx">export default function HeroForm({ form, error, isEditing, onChange, onSave, onCancel }) {
+  function handleSubmit(event) {
+    event.preventDefault();
+    onSave();
+  }
+
+  return (
+    &lt;form onSubmit={handleSubmit} aria-labelledby=&quot;form-title&quot;&gt;
+      &lt;h2 id=&quot;form-title&quot;&gt;{isEditing ? &quot;Editează eroul&quot; : &quot;Adaugă un erou&quot;}&lt;/h2&gt;
+      &lt;label htmlFor=&quot;hero-name&quot;&gt;Nume&lt;/label&gt;
+      &lt;input
+        id=&quot;hero-name&quot;
+        value={form.name}
+        onChange={event =&gt; onChange({ ...form, name: event.target.value })}
+        required
+        minLength={2}
+        maxLength={40}
+        aria-describedby=&quot;form-error&quot;
+      /&gt;
+      &lt;label htmlFor=&quot;hero-power&quot;&gt;Superputere&lt;/label&gt;
+      &lt;input
+        id=&quot;hero-power&quot;
+        value={form.power}
+        onChange={event =&gt; onChange({ ...form, power: event.target.value })}
+        required
+        minLength={2}
+        maxLength={80}
+        aria-describedby=&quot;form-error&quot;
+      /&gt;
+      &lt;p id=&quot;form-error&quot; className=&quot;error&quot; role=&quot;alert&quot;&gt;{error}&lt;/p&gt;
+      &lt;div className=&quot;actions&quot;&gt;
+        &lt;button type=&quot;submit&quot;&gt;{isEditing ? &quot;Salvează modificările&quot; : &quot;Adaugă&quot;}&lt;/button&gt;
+        {isEditing &amp;&amp; (
+          &lt;button type=&quot;button&quot; className=&quot;secondary&quot; onClick={onCancel}&gt;
+            Anulează editarea
+          &lt;/button&gt;
+        )}
+      &lt;/div&gt;
+    &lt;/form&gt;
+  );
+}</code></pre></details><details class="fisier"><summary>src/data.js — fișier complet</summary><pre><code class="language-js" data-filename="src/data.js">export const initialHeroes = [
+  { id: &quot;h1&quot;, name: &quot;Luna&quot;, power: &quot;Controlează lumina&quot; },
+  { id: &quot;h2&quot;, name: &quot;Atlas&quot;, power: &quot;Ridică obiecte grele&quot; },
+  { id: &quot;h3&quot;, name: &quot;Nova&quot;, power: &quot;Zboară&quot; }
+];</code></pre></details><details class="fisier"><summary>src/main.jsx — fișier complet</summary><pre><code class="language-jsx" data-filename="src/main.jsx">import { StrictMode } from &quot;react&quot;;
+import { createRoot } from &quot;react-dom/client&quot;;
+import App from &quot;./App.jsx&quot;;
+import &quot;./index.css&quot;;
+
+createRoot(document.getElementById(&quot;root&quot;)).render(
+  &lt;StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/StrictMode&gt;
+);</code></pre></details><details class="fisier" id="fisier-css"><summary>src/index.css — fișier complet</summary><pre><code class="language-css" data-filename="src/index.css">* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: #222;
+  background: #f7f7f7;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+}
+main { max-width: 760px; margin: 32px auto; padding: 0 16px; }
+h1, h2, h3 { color: #67328f; }
+section {
+  margin: 20px 0;
+  padding: 20px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+}
+label { display: block; margin-top: 12px; font-weight: bold; }
+input, button { min-height: 44px; max-width: 100%; font: inherit; }
+input { width: 100%; padding: 8px; border: 1px solid #777; border-radius: 5px; }
+button {
+  padding: 8px 14px;
+  border: 1px solid #67328f;
+  border-radius: 6px;
+  color: white;
+  background: #67328f;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+button.secondary { color: #67328f; background: white; }
+button:hover { color: white; background: #512571; }
+button.selected { outline: 2px solid #67328f; outline-offset: 2px; }
+button:disabled { opacity: .6; cursor: wait; }
+:focus-visible { outline: 3px solid #222; outline-offset: 3px; }
+.hero-list, .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-list { padding: 0; list-style: none; }
+.hero-list li { max-width: 100%; }
+.error { color: #a32119; }
+p, h3 { overflow-wrap: anywhere; }</code></pre></details>
+<h3>Cum citești App</h3>
+<ol>
+<li>Primele useState păstrează datele și alegerile utilizatorului.</li>
+<li><code>selectedHero</code> și <code>visibleHeroes</code> sunt calculate din aceste valori.</li>
+<li>Handler-ele gestionează acțiunile: schimbarea câmpurilor, salvarea, editarea și ștergerea.</li>
+<li>JSX-ul transmite datele și handler-ele către copii.</li>
+</ol>
+<p>După salvare golim căutarea, ca eroul salvat să fie vizibil, îl selectăm și readucem formularul în modul „Adaugă”. Numele duplicate sunt permise: eroii se identifică prin ID.</p>
+<h3>Turul de verificare</h3>
+<ol class="lista-verificare">
+<li>La pornire vezi Luna, Atlas și Nova. Detaliile cer o selecție.</li>
+<li>Caută „lu”, apoi șterge căutarea. Lista se filtrează și revine.</li>
+<li>Adaugă „Orion” cu superputerea „Vede în întuneric”. Apar patru eroi, Orion este selectat și formularul se golește.</li>
+<li>Editează Orion, schimbă numele în „Orion II” și salvează. Rămân patru eroi; numele se schimbă și în listă, și în detalii.</li>
+<li>Începe altă editare, modifică textul, apoi anulează. Datele salvate rămân intacte.</li>
+<li>Încearcă să salvezi câmpuri goale, apoi câmpuri cu două spații. Formularul nu adaugă un erou.</li>
+<li>Șterge eroul selectat. Dispar detaliile lui. Șterge toți eroii: apare mesajul pentru lista goală, iar formularul permite în continuare adăugarea.</li>
+<li>Reîncarcă pagina. Fără pasul 13, revin eroii inițiali.</li>
+</ol>
+<p class="verificare"><strong>Verifică:</strong> nu apar erori în consola browserului. Poți face toate cele patru operații fără să reîncarci pagina.</p>
+</section>
+
+<section id="efecte">
+<h2>12. useEffect: sincronizăm cu ceva din afara React</h2>
+
+<p>Randarea calculează interfața. Un <strong>efect</strong> sincronizează componenta cu un sistem extern, precum titlul documentului, un timer sau un serviciu. Pentru a pune numărul de eroi în titlul tabului, schimbă importul din App:</p>
+<pre><code class="language-jsx">import { useEffect, useState } from &quot;react&quot;;</code></pre><p>Adaugă în App, după declarațiile de state și înaintea handlerelor:</p><pre><code class="language-jsx">useEffect(() =&gt; {
+  const previousTitle = document.title;
+  document.title = `${heroes.length} eroi | Liga eroilor`;
+
+  return () =&gt; {
+    document.title = previousTitle;
+  };
+}, [heroes.length]);</code></pre>
+<p>Efectul rulează după actualizarea interfeței, la montare și când se schimbă numărul eroilor. Funcția întoarsă este <strong>cleanup</strong>: restaurează titlul înainte ca efectul să fie reluat și când componenta este scoasă din interfață.</p>
+<div class="tabel-container"><table><caption>Lista de dependențe</caption><thead><tr><th scope="col">Formă</th><th scope="col">Când se execută</th></tr></thead><tbody>
+<tr><td><code>useEffect(fn)</code></td><td>După fiecare actualizare în care componenta este randată și rezultatul este aplicat</td></tr>
+<tr><td><code>useEffect(fn, [])</code></td><td>La montare; nu se reia pentru schimbări de props sau state</td></tr>
+<tr><td><code>useEffect(fn, [valoare])</code></td><td>La montare și când valoarea se schimbă</td></tr>
+</tbody></table></div>
+<p>Lista trebuie să includă valorile reactive citite de efect. Nu o alegem doar ca să obținem o anumită frecvență. Un timer are nevoie de <code>clearInterval</code> la cleanup, iar un listener adăugat manual are nevoie de <code>removeEventListener</code>.</p>
+<p class="nota">În dezvoltare, StrictMode poate apela suplimentar componentele și rulează un ciclu suplimentar setup → cleanup → setup pentru efecte. Este o verificare a codului. Handlerul unui click nu este executat automat de două ori. Nu scoate StrictMode pentru a ascunde o problemă.</p>
+<p>Căutarea rămâne un calcul cu <code>filter</code>. Salvarea rămâne în handlerul formularului. Niciuna nu are nevoie de un efect.</p>
+<p class="verificare"><strong>Verifică:</strong> adaugă și șterge un erou: numărul din titlul tabului se schimbă. Filtrarea listei nu schimbă totalul din titlu.</p><p class="sursa">De citit: <a href="https://react.dev/learn/synchronizing-with-effects">React: Synchronizing with Effects</a>.</p>
+</section>
+
+<section id="persistenta">
+<h2>13. Pas suplimentar: păstrăm eroii după refresh</h2>
+
+<p>CRUD-ul este deja funcțional. <code>localStorage</code> adaugă persistență în browserul curent, pentru aceeași origine: protocol, host și port. Nu este o bază de date comună și nu sincronizează dispozitivele sau taburile în acest exemplu.</p>
+<ol><li>Creează <code>src/storage.js</code> cu codul de mai jos.</li>
+<li>În App înlocuiește importul <code>initialHeroes</code> cu <code>import { loadHeroes, storageKey } from "./storage.js";</code>.</li>
+<li>Înlocuiește inițializarea listei cu <code>const [heroes, setHeroes] = useState(loadHeroes);</code>.</li>
+<li>Păstrează importul <code>useEffect</code> de la pasul 12 și adaugă efectul de salvare de mai jos.</li></ol>
+<pre><code class="language-js" data-filename="src/storage.js">import { initialHeroes } from &quot;./data.js&quot;;
+
+export const storageKey = &quot;liga-eroilor-v1&quot;;
+
+export function loadHeroes() {
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved === null) return initialHeroes;
+
+    const heroes = JSON.parse(saved);
+    const isValid = Array.isArray(heroes) &amp;&amp; heroes.every(hero =&gt;
+      hero !== null &amp;&amp; typeof hero === &quot;object&quot; &amp;&amp;
+      typeof hero.id === &quot;string&quot; &amp;&amp; hero.id.length &gt; 0 &amp;&amp;
+      typeof hero.name === &quot;string&quot; &amp;&amp; hero.name.trim().length &gt;= 2 &amp;&amp;
+      typeof hero.power === &quot;string&quot; &amp;&amp; hero.power.trim().length &gt;= 2
+    );
+    if (!isValid) return initialHeroes;
+    if (new Set(heroes.map(hero =&gt; hero.id)).size !== heroes.length) {
+      return initialHeroes;
+    }
+    return heroes;
+  } catch {
+    return initialHeroes;
+  }
+}</code></pre>
+<p><code>useState(loadHeroes)</code> primește funcția de inițializare. Astfel nu citim localStorage la fiecare randare. Nu scriem nimic în această funcție; StrictMode o poate apela suplimentar în dezvoltare.</p>
+<p><strong>În App, lângă efectul pentru titlu:</strong></p>
+<pre><code class="language-jsx">useEffect(() =&gt; {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(heroes));
+  } catch (error) {
+    console.warn(&quot;Eroii rămân în memorie; salvarea în browser nu a reușit.&quot;, error);
+  }
+}, [heroes]);</code></pre>
+<p>Citirea tratează JSON invalid și date cu formă greșită, iar scrierea tratează lipsa accesului sau a spațiului. Dacă scrierea eșuează, aplicația funcționează în memorie, iar consola explică de ce refresh-ul poate pierde schimbările.</p>
+<p class="nota">O listă goală salvată, <code>[]</code>, este validă. Nu revenim la eroii inițiali doar fiindcă utilizatorul i-a șters pe toți. Dacă datele stocate sunt invalide, folosim valorile inițiale, iar efectul le salvează în locul celor invalide.</p>
+<p>Pentru a relua exercițiul de la datele inițiale, rulează în consola browserului <code>localStorage.removeItem("liga-eroilor-v1")</code> și reîncarcă imediat pagina.</p>
+<p class="verificare"><strong>Verifică:</strong> adaugă un erou și reîncarcă: rămâne. Șterge toți eroii și reîncarcă: lista rămâne goală.</p><p class="sursa">De citit: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage">MDN: localStorage</a>.</p>
+</section>
+
+<section id="api">
+<h2>14. Legătura cu AJAX: încărcare, rezultat și eroare</h2>
+
+<p>Într-o aplicație cu backend, state-ul descrie ce afișăm, iar serverul păstrează datele comune. Operațiile CRUD pot corespunde unor cereri <code>POST</code>, <code>GET</code>, <code>PUT/PATCH</code> și <code>DELETE</code>, conform contractului API-ului.</p>
+<p>Ca exercițiu separat, adăugăm un mic catalog citit prin HTTP. Nu modifică eroii din CRUD. Folosește <code>fetch</code> și <code>async/await</code> din <a href="AJAX-Promises.html">lecția 15</a>, plus state pentru cele patru situații: înainte de cerere, încărcare, succes și eroare.</p>
+<details><summary>Exercițiu opțional: citim un fișier JSON prin Vite</summary>
+<p>Creează <code>public/heroes.json</code> în proiectul Vite. Conținutul directorului public este servit de la rădăcina site-ului:</p>
+<pre><code class="language-json" data-filename="public/heroes.json">[
+  { &quot;id&quot;: &quot;api-1&quot;, &quot;name&quot;: &quot;Cometa&quot; },
+  { &quot;id&quot;: &quot;api-2&quot;, &quot;name&quot;: &quot;Fulger&quot; }
+]</code></pre>
+<p>Creează <code>src/components/ApiHeroes.jsx</code>:</p>
+<pre><code class="language-jsx" data-filename="src/components/ApiHeroes.jsx">import { useState } from &quot;react&quot;;
+
+export default function ApiHeroes() {
+  const [heroes, setHeroes] = useState([]);
+  const [status, setStatus] = useState(&quot;idle&quot;);
+  const [error, setError] = useState(&quot;&quot;);
+
+  async function handleLoad() {
+    setStatus(&quot;loading&quot;);
+    setError(&quot;&quot;);
+    try {
+      const response = await fetch(&quot;/heroes.json&quot;);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (!Array.isArray(data) || !data.every(hero =&gt;
+        hero !== null &amp;&amp; typeof hero === &quot;object&quot; &amp;&amp;
+        typeof hero.id === &quot;string&quot; &amp;&amp; typeof hero.name === &quot;string&quot;
+      )) {
+        throw new Error(&quot;Format de date neașteptat.&quot;);
+      }
+      setHeroes(data);
+      setStatus(&quot;success&quot;);
+    } catch (error) {
+      setError(error.message);
+      setStatus(&quot;error&quot;);
+    }
+  }
+
+  return (
+    &lt;section aria-labelledby=&quot;api-title&quot;&gt;
+      &lt;h2 id=&quot;api-title&quot;&gt;Catalog primit prin HTTP&lt;/h2&gt;
+      &lt;button type=&quot;button&quot; disabled={status === &quot;loading&quot;} onClick={handleLoad}&gt;
+        {status === &quot;loading&quot; ? &quot;Se încarcă…&quot; : &quot;Încarcă exemplele&quot;}
+      &lt;/button&gt;
+      &lt;p role=&quot;status&quot;&gt;{status === &quot;loading&quot; ? &quot;Așteptăm răspunsul serverului.&quot; : &quot;&quot;}&lt;/p&gt;
+      {status === &quot;error&quot; &amp;&amp; &lt;p role=&quot;alert&quot;&gt;Nu am putut încărca: {error}&lt;/p&gt;}
+      {status === &quot;success&quot; &amp;&amp; (
+        heroes.length === 0 ? &lt;p&gt;Catalogul primit este gol.&lt;/p&gt; : (
+          &lt;ul&gt;{heroes.map(hero =&gt; &lt;li key={hero.id}&gt;{hero.name}&lt;/li&gt;)}&lt;/ul&gt;
+        )
+      )}
+    &lt;/section&gt;
+  );
+}</code></pre>
+<p>În App adaugă <code>import ApiHeroes from "./components/ApiHeroes.jsx";</code> și pune <code>&lt;ApiHeroes /&gt;</code> după header, în interiorul lui main.</p>
+<p>Cererea pornește la click, deci o facem în handler. Nu avem nevoie de un efect doar pentru a răspunde unui click. Dacă datele trebuie încărcate la montare, un efect poate porni cererea, cu cleanup care anulează cererea sau ignoră răspunsul depășit.</p>
+<p class="verificare"><strong>Verifică:</strong> apasă butonul: apar Cometa și Fulger. În DevTools, Network, activează Offline și încearcă din nou: vezi eroarea. Dezactivează Offline și reîncearcă. Cu <code>[]</code> în JSON, apare mesajul pentru catalog gol.</p>
+<p class="nota">Fișierul JSON este o resursă statică servită prin HTTP. Acest exercițiu nu oferă un backend care salvează modificări. Pentru un CRUD pe server am avea nevoie și de endpoint-uri de scriere, validare pe server și tratarea erorilor fiecărei operații.</p>
+</details>
+<p class="sursa">De citit: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">MDN: Using the Fetch API</a>.</p>
+</section>
+
+<section id="verificare">
+<h2>15. Verificare, build și greșeli frecvente</h2>
+
+<p>Din directorul <code>liga-eroilor</code>, într-un al doilea terminal, rulează:</p>
+<pre><code class="language-bash">npm run lint
+npm run build
+npm run preview</code></pre>
+<p><code>lint</code> verifică reguli de cod și de Hooks în template-ul Vite. <code>build</code> creează directorul <code>dist</code>. <code>preview</code> servește local rezultatul build-ului, de obicei pe portul 4173. Este o verificare locală; nu publică site-ul. După modificări, refă build-ul înainte de preview.</p>
+<p>Portul din preview este altă origine față de serverul de dezvoltare. De aceea, datele din localStorage pot fi diferite. Acest lucru nu înseamnă că salvarea s-a stricat.</p>
+<div class="tabel-container"><table><caption>Ce verificăm când ceva nu merge</caption><thead><tr><th scope="col">Simptom</th><th scope="col">Cauză probabilă și remediu</th></tr></thead><tbody>
+<tr><td>Ecran alb sau eroare de import</td><td>Citește consola și terminalul. Verifică literele mari, extensia și calea; un export default nu se importă cu acolade.</td></tr>
+<tr><td>Prea multe randări</td><td>Ai apelat un setter în timpul randării? În <code>onClick</code> transmite o funcție.</td></tr>
+<tr><td>Input în care nu poți scrie</td><td>Un input cu <code>value</code> are nevoie de <code>onChange</code> care actualizează state-ul.</td></tr>
+<tr><td>Lista nu se actualizează</td><td>Nu modifica array-ul direct. Folosește setterul cu un array nou.</td></tr>
+<tr><td>Avertisment despre key</td><td>Adaugă un ID stabil pe elementul întors direct din map.</td></tr>
+<tr><td>Pagina se reîncarcă la submit</td><td>Verifică <code>event.preventDefault()</code> și tipul butoanelor.</td></tr>
+<tr><td>Loguri sau efecte suplimentare în dezvoltare</td><td>Verifică puritatea randării și cleanup-ul. StrictMode ajută la descoperirea problemelor.</td></tr>
+<tr><td>Date pierdute la refresh</td><td>State-ul singur este în memorie. Pentru păstrare, aplică pasul 13 și verifică originea și consola.</td></tr>
+</tbody></table></div>
+<h3>Ce ar trebui să poți explica</h3>
+<ul>
+<li>De ce o componentă este o funcție și ce descrie JSX-ul ei.</li>
+<li>Diferența dintre props, state și o valoare calculată.</li>
+<li>Cum ajunge un click din copil să schimbe state-ul din părinte.</li>
+<li>De ce map, filter și spread sunt utile într-un CRUD React.</li>
+<li>Când folosim un handler și când folosim un efect.</li>
+</ul>
+<p>Routing, Context, useReducer, optimizările cu memoizare, server rendering și TypeScript pot veni în lecții separate. Pentru această aplicație sunt suficiente componentele funcționale și conceptele de mai sus.</p>
+
+</section>
+
+<section id="teme">
+<h2>16. Două teme cu rezolvări</h2>
+
+<h3>Tema 1: căutare și după superputere</h3>
+<p>Extinde căutarea din App: textul trebuie găsit fie în nume, fie în superputere, ignorând literele mari. Actualizează și label-ul câmpului.</p>
+<p class="verificare"><strong>Verifică:</strong> cu datele inițiale, căutarea „ZBOARĂ” afișează Nova. Căutarea goală afișează toți eroii.</p>
+<details class="rezolvare"><summary>Arată rezolvarea temei 1</summary>
+<p>În App înlocuiește calculul lui visibleHeroes cu:</p>
+<pre><code class="language-jsx">const searchText = query.trim().toLowerCase();
+const visibleHeroes = heroes.filter(hero =&gt;
+  hero.name.toLowerCase().includes(searchText) ||
+  hero.power.toLowerCase().includes(searchText)
+);</code></pre><p>Schimbă label-ul în „Caută după nume sau superputere”. Nu adăuga state sau efecte noi.</p></details>
+<h3>Tema 2: eroi favoriți</h3>
+<p>Adaugă în detalii un buton „Adaugă la favoriți” / „Scoate de la favoriți” și afișează totalul favoriților sub titlul aplicației. Proprietatea <code>favorite</code> este booleană; eroii vechi fără această proprietate sunt considerați nefavoriți. Păstrează funcționalitatea CRUD.</p>
+<p class="verificare"><strong>Verifică:</strong> marchează Luna ca favorită, editează-i numele și salvează. Rămâne favorită. Dacă o ștergi, totalul scade. Cu pasul 13, alegerea rămâne și după refresh.</p>
+<details class="rezolvare"><summary>Arată rezolvarea temei 2</summary>
+<p>Adaugă în App, înaintea return-ului:</p>
+<pre><code class="language-jsx">const favoriteCount = heroes.filter(hero =&gt; hero.favorite).length;
+
+function handleToggleFavorite(id) {
+  setHeroes(current =&gt; current.map(hero =&gt;
+    hero.id === id ? { ...hero, favorite: !hero.favorite } : hero
+  ));
+}</code></pre>
+<p>Sub titlul aplicației afișează <code>&lt;p&gt;{favoriteCount} eroi favoriți&lt;/p&gt;</code>. Adaugă prop-ul <code>onToggleFavorite={handleToggleFavorite}</code> la apelul HeroDetails.</p>
+<p>În HeroDetails adaugă <code>onToggleFavorite</code> în parametrii destructurați și pune în grupul de acțiuni:</p>
+<pre><code class="language-jsx">&lt;button
+  type=&quot;button&quot;
+  aria-pressed={Boolean(hero.favorite)}
+  onClick={() =&gt; onToggleFavorite(hero.id)}
+&gt;
+  {hero.favorite ? &quot;Scoate de la favoriți&quot; : &quot;Adaugă la favoriți&quot;}
+&lt;/button&gt;</code></pre>
+<p>La creare poți adăuga explicit <code>favorite: false</code> în newHero. Actualizarea din handleSave păstrează proprietatea datorită lui <code>...hero</code>. Dacă ai aplicat pasul 13, validatorul existent păstrează și proprietățile suplimentare ale obiectelor.</p>
+</details>
+
+</section>
+</main>
+<footer>
+  <p><a href="Objects-Classes-OOP.html">&larr; Înapoi la lecția 16 - Objects, Classes și OOP</a></p>
+  <p><a href="index.html">Înapoi la pagina principală și la toate lecțiile</a></p>
+  <p><a href="#sus">Înapoi sus &uarr;</a></p>
+  <p class="sursa">Documentație de referință: <a href="https://react.dev/learn">React Learn</a> și <a href="https://vite.dev/guide/">Vite Guide</a>. Cerințele uneltelor se pot schimba; verifică documentația dacă instalarea semnalează o versiune incompatibilă.</p>
+</footer>
+<script>
+  // Unelte pentru citirea lecției. Aplicația React se rulează în proiectul Vite.
+  document.querySelectorAll("pre > code").forEach((code, index) => {
+    const controls = document.createElement("div");
+    controls.className = "actiuni-cod";
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "secundar";
+    copy.textContent = "Copiază codul";
+    copy.setAttribute("aria-label", `Copiază blocul de cod ${index + 1}`);
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        status.textContent = "Cod copiat.";
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = "Cod selectat. Copiază cu Ctrl+C sau Command+C.";
+      }
+    });
+    controls.append(copy);
+    if (code.dataset.filename) {
+      const download = document.createElement("button");
+      download.type = "button";
+      download.className = "secundar";
+      download.textContent = "Descarcă fișierul";
+      download.setAttribute("aria-label", `Descarcă ${code.dataset.filename}`);
+      download.addEventListener("click", () => {
+        const blob = new Blob([code.textContent + "\n"], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = code.dataset.filename.split("/").pop();
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = `Pune fișierul în ${code.dataset.filename}.`;
+      });
+      controls.append(download);
+    }
+    controls.append(status);
+    code.parentElement.after(controls);
+  });
+</script>
+</body>
+</html>
