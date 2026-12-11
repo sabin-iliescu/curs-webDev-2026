@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Continuăm Liga eroilor cu React Router: rute simple și dinamice, navigare, Context, custom Hooks, useRef și formulare reutilizate." />
+  <title>18 - React Routes: pagini, navigare și state comun</title>
+  <link rel="stylesheet" href="javascript-basics.css" />
+  <style>
+    .harta-lectiei { padding-left: 22px; }
+    .harta-lectiei li, nav li { margin: 7px 0; }
+    .sursa, .eticheta { font-size: 14px; }
+    .verificare { padding: 12px; background: #faf5ff; border-left: 4px solid #67328f; }
+    .flux { display: flex; flex-wrap: wrap; gap: 8px 28px; padding-left: 24px; }
+    .flux li { padding: 8px; background: #faf5ff; border-radius: 5px; }
+    .lista-verificare li { margin-bottom: 10px; }
+    .actiuni-cod { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -6px 0 16px; }
+    .actiuni-cod button { font-size: 14px; }
+    .actiuni-cod span { font-size: 14px; overflow-wrap: anywhere; }
+    .fisier > summary { overflow-wrap: anywhere; }
+    .rezolvare > summary { padding: 8px 12px; color: white; background: #67328f; border-radius: 5px; min-height: 44px; }
+    kbd { padding: 2px 5px; border: 1px solid #aaa; border-radius: 3px; background: white; }
+    @media print {
+      .actiuni-cod { display: none; }
+      body { max-width: none; margin: 0; background: white; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+      pre code { overflow-wrap: anywhere; }
+      main > section { break-inside: auto; }
+    }
+    </style>
+</head>
+<body>
+<header id="sus">
+  <p><a href="React-Basics.html">&larr; Înapoi la lecția 17 - React Basics</a></p>
+  <p><a href="index.html">Toate lecțiile</a></p>
+  <h1>18 - React Routes: pagini, navigare și state comun</h1>
+  <p>Continuăm <strong>Liga eroilor</strong>. Transformăm CRUD-ul într-o aplicație cu mai multe adrese, apoi organizăm datele și formularele pe care paginile le folosesc împreună.</p>
+  <ul class="harta-lectiei">
+    <li><strong>Prima parte · pașii 1–7:</strong> rute, Link, NavLink, layout comun, parametri și căutare în URL.</li>
+    <li><strong>A doua parte · pașii 8–12:</strong> Context, un custom hook, navigare după salvare, useRef și aplicația completă.</li>
+    <li><strong>A treia parte · pașii 13–16:</strong> useReducer opțional, refresh, verificări și două teme.</li>
+  </ul>
+  <p>Ai nevoie de componente, props, useState, useEffect și CRUD-ul din <a href="React-Basics.html">lecția 17</a>. Rămânem la JavaScript și JSX. Noile concepte apar când aplicația are nevoie de ele.</p>
+  <nav aria-label="Părțile lecției"><ol><li><a href="#harta">De la un singur ecran la mai multe adrese</a></li>
+<li><a href="#instalare">Adăugăm React Router în proiectul Vite</a></li>
+<li><a href="#primele-rute">Primele trei rute, într-un singur fișier</a></li>
+<li><a href="#linkuri">Link, NavLink și linkurile obișnuite</a></li>
+<li><a href="#layout">Layout comun, rute copil și Outlet</a></li>
+<li><a href="#parametri">Parametri de rută: un ecran pentru fiecare erou</a></li>
+<li><a href="#cautare-url">Căutarea în URL: useSearchParams</a></li>
+<li><a href="#context">Context și un custom hook pentru datele comune</a></li>
+<li><a href="#navigare">useNavigate după salvare și ștergere</a></li>
+<li><a href="#ref">useRef: punem focusul în câmp</a></li>
+<li><a href="#identitate">State local și resetarea formularului cu key</a></li>
+<li><a href="#aplicatie">Aplicația completă: Liga eroilor cu rute</a></li>
+<li><a href="#reducer">Opțional: grupăm regulile cu useReducer</a></li>
+<li><a href="#refresh">Refresh pe o rută și pregătirea pentru publicare</a></li>
+<li><a href="#verificare">Tur de verificare și greșeli frecvente</a></li>
+<li><a href="#teme">Două teme cu rezolvări</a></li></ol></nav>
+  <p class="nota">La pașii 3 și 5 ai două versiuni mici, complete, ale App.jsx. Pașii 6–11 explică extinderea; la <a href="#aplicatie">pasul 12</a> sunt toate fișierele finale. Lecția se citește direct din HTML; aplicația React se rulează prin Vite.</p>
+  <noscript><p class="nota">Explicațiile, exemplele și rezolvările pot fi citite fără JavaScript. Pentru copiere poți selecta manual codul.</p></noscript>
+</header>
+<main>
+<section id="harta">
+<h2>1. De la un singur ecran la mai multe adrese</h2>
+
+<p>În lecția 17, lista, detaliile și formularul erau pe același ecran. Acum fiecare parte importantă primește o adresă. O <strong>rută</strong> leagă un tipar de URL de interfața care trebuie afișată.</p>
+<div class="tabel-container"><table><caption>Adresele aplicației finale</caption><thead><tr><th scope="col">Adresă</th><th scope="col">Ce afișăm</th><th scope="col">Ce învățăm</th></tr></thead><tbody>
+<tr><td><code>/</code></td><td>Prezentarea echipei și numărul eroilor</td><td>Rută index</td></tr>
+<tr><td><code>/eroi</code></td><td>Catalogul</td><td>Listă și Link</td></tr>
+<tr><td><code>/eroi?q=lu</code></td><td>Catalogul filtrat</td><td>Parametri de căutare</td></tr>
+<tr><td><code>/eroi/nou</code></td><td>Formular gol</td><td>Creare și navigare după salvare</td></tr>
+<tr><td><code>/eroi/h1</code></td><td>Detaliile eroului cu ID-ul h1</td><td>Parametru dinamic</td></tr>
+<tr><td><code>/eroi/h1/editeaza</code></td><td>Formular pentru acel erou</td><td>Reutilizare și resetarea state-ului</td></tr>
+<tr><td><code>/despre</code></td><td>O pagină statică</td><td>Rută simplă</td></tr>
+<tr><td>Orice adresă fără rută</td><td>„Pagina nu există”</td><td>Rută de rezervă cu *</td></tr>
+</tbody></table></div>
+<p>React Router alege componenta pentru URL-ul curent. La navigarea internă obișnuită, aplicația schimbă conținutul fără să descarce un document HTML nou. Istoricul browserului continuă să funcționeze: Back și Forward revin la adresele vizitate.</p>
+<ol class="flux"><li>click pe Luna</li><li>URL: /eroi/h1</li><li>rută: eroi/:heroId</li><li>detaliile eroului</li></ol>
+<p class="nota">Rutele sunt ale proiectului Vite, nu fișiere HTML de creat pe disc. Pentru <code>/eroi/h1</code> nu scriem un fișier <code>h1.html</code>. Pagina acestei lecții rămâne un document HTML separat.</p>
+</section>
+
+<section id="instalare">
+<h2>2. Adăugăm React Router în proiectul Vite</h2>
+
+<p>Poți continua proiectul <code>liga-eroilor</code> de la lecția 17. Păstrează o copie a directorului <code>src</code> dacă vrei să compari cele două variante. În terminal, din directorul care conține <code>package.json</code>, rulează:</p>
+<pre><code class="language-bash">npm install react-router@7
+npm run dev</code></pre>
+<p>Folosim <strong>React Router 7, modul declarativ</strong>: descriem rutele în JSX. Fixăm versiunea majoră în comandă pentru a păstra aceeași familie de API-uri pe durata lecției. Importurile de aici vin din <code>react-router</code>.</p>
+<details><summary>Dacă începi într-un proiect nou</summary>
+<p>Folosește cerințele Node.js din <a href="React-Basics.html#proiect">lecția 17</a>, apoi:</p>
+<pre><code class="language-bash">npm create vite@latest liga-eroilor-rute -- --template react
+cd liga-eroilor-rute
+npm install
+npm install react-router@7
+npm run dev</code></pre>
+<p>Fișierele finale din această lecție sunt suficiente și pentru un proiect nou. În <code>index.html</code> pune <code>lang="ro"</code> și titlul „Liga eroilor”, păstrând elementul root și scriptul Vite.</p></details>
+<p><strong>Pentru primul exercițiu, înlocuiește <code>src/main.jsx</code> cu:</strong></p>
+<pre><code class="language-jsx">import { StrictMode } from &quot;react&quot;;
+import { createRoot } from &quot;react-dom/client&quot;;
+import { BrowserRouter } from &quot;react-router&quot;;
+import App from &quot;./App.jsx&quot;;
+import &quot;./index.css&quot;;
+
+createRoot(document.getElementById(&quot;root&quot;)).render(
+  &lt;StrictMode&gt;
+    &lt;BrowserRouter&gt;
+      &lt;App /&gt;
+    &lt;/BrowserRouter&gt;
+  &lt;/StrictMode&gt;
+);</code></pre>
+<p><code>BrowserRouter</code> face informația de navigare disponibilă componentelor din interior. Avem un singur router la rădăcină. Copiază și <a href="#fisier-css">CSS-ul complet de la pasul 12</a> în <code>src/index.css</code>.</p>
+<p class="nota">La pasul 12 înlocuim din nou main.jsx, pentru a adăuga și providerul datelor. Deocamdată avem nevoie doar de router. Păstrăm configurarea Vite și pachetele proiectului.</p><p class="sursa">De citit: <a href="https://reactrouter.com/7.18.7/start/declarative/installation">React Router 7: Installation</a>.</p>
+</section>
+
+<section id="primele-rute">
+<h2>3. Primele trei rute, într-un singur fișier</h2>
+
+<p><strong>Înlocuiește integral <code>src/App.jsx</code> cu acest exemplu:</strong></p>
+<pre><code class="language-jsx">import { Link, Route, Routes } from &quot;react-router&quot;;
+
+export default function App() {
+  return (
+    &lt;div className=&quot;app-shell&quot;&gt;
+      &lt;nav className=&quot;main-nav&quot; aria-label=&quot;Navigare principală&quot;&gt;
+        &lt;Link to=&quot;/&quot;&gt;Acasă&lt;/Link&gt;
+        &lt;Link to=&quot;/eroi&quot;&gt;Eroi&lt;/Link&gt;
+        &lt;Link to=&quot;/despre&quot;&gt;Despre&lt;/Link&gt;
+      &lt;/nav&gt;
+      &lt;main&gt;
+        &lt;Routes&gt;
+          &lt;Route path=&quot;/&quot; element={&lt;h1&gt;Liga eroilor&lt;/h1&gt;} /&gt;
+          &lt;Route path=&quot;/eroi&quot; element={&lt;h1&gt;Aici va fi lista eroilor&lt;/h1&gt;} /&gt;
+          &lt;Route path=&quot;/despre&quot; element={&lt;h1&gt;Despre aplicație&lt;/h1&gt;} /&gt;
+          &lt;Route path=&quot;*&quot; element={&lt;h1&gt;Pagina nu există&lt;/h1&gt;} /&gt;
+        &lt;/Routes&gt;
+      &lt;/main&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+<p><code>Routes</code> selectează ramura potrivită, <code>Route</code> declară un tipar, iar <code>element</code> primește JSX-ul de afișat. În varianta finală înlocuim titlurile cu pagini complete. Ruta cu <code>*</code> acoperă adresele care nu se potrivesc celorlalte rute.</p>
+<p class="verificare"><strong>Verifică:</strong> apasă cele trei linkuri și urmărește bara de adrese. Folosește Back și Forward. Deschide <code>/ceva-inexistent</code>: apare mesajul de rezervă.</p><p class="sursa">De citit: <a href="https://reactrouter.com/7.18.7/start/declarative/routing">React Router 7: Routing</a>.</p>
+</section>
+
+<section id="linkuri">
+<h2>4. Link, NavLink și linkurile obișnuite</h2>
+
+<p>Un <code>Link</code> produce un link real și gestionează navigarea internă. Poți folosi tastatura, meniul contextual sau deschiderea într-un tab nou. <code>NavLink</code> adaugă și starea activă, potrivită pentru meniul aplicației.</p>
+<p>La importul din App adaugă <code>NavLink</code>. În meniu înlocuiește cele trei Link-uri cu:</p>
+<pre><code class="language-jsx">&lt;NavLink to=&quot;/&quot; end&gt;Acasă&lt;/NavLink&gt;
+&lt;NavLink to=&quot;/eroi&quot; end&gt;Eroi&lt;/NavLink&gt;
+&lt;NavLink to=&quot;/despre&quot;&gt;Despre&lt;/NavLink&gt;</code></pre>
+<p>Dacă nu mai folosești Link în acest App provizoriu, scoate-l din import. CSS-ul oferit evidențiază clasa <code>active</code>. NavLink marchează automat linkul activ și cu <code>aria-current="page"</code>.</p>
+<p><code>end</code> cere potrivirea până la sfârșitul adresei. Cu el, linkul către <code>/eroi</code> este activ doar pe lista eroilor, nu și pe <code>/eroi/nou</code>. Fără end, îl putem folosi pentru a evidenția întreaga secțiune a eroilor. Ruta rădăcină <code>/</code> are tratament special: linkul ei nu rămâne activ pe toate paginile.</p>
+<pre><code class="language-jsx">// Navigare în aplicație:
+&lt;Link to=&quot;/eroi&quot;&gt;Vezi echipa&lt;/Link&gt;
+
+// Document extern:
+&lt;a href=&quot;https://react.dev/learn&quot;&gt;Documentația React&lt;/a&gt;</code></pre>
+<p>Pentru o navigare obișnuită folosim un link. Pentru o acțiune, cum ar fi ștergerea unui erou, folosim un buton. Rezervăm <code>useNavigate</code> pentru schimbarea adresei ca urmare a unei operații, de exemplu după salvare.</p>
+<p class="verificare"><strong>Verifică:</strong> meniul evidențiază pagina curentă. Navigarea internă nu șterge state-ul unui părinte care rămâne montat.</p><p class="sursa">De citit: <a href="https://reactrouter.com/7.18.7/start/declarative/navigating">React Router 7: Navigating</a>.</p>
+</section>
+
+<section id="layout">
+<h2>5. Layout comun, rute copil și Outlet</h2>
+
+<p>Antetul și meniul trebuie să rămână în același loc. Le mutăm într-o componentă <code>Layout</code>. În interior, <code>Outlet</code> este locul în care apare pagina aleasă de router.</p>
+<p><strong>Înlocuiește App.jsx cu acest al doilea punct de control complet:</strong></p>
+<pre><code class="language-jsx">import { NavLink, Outlet, Route, Routes } from &quot;react-router&quot;;
+
+function Layout() {
+  return (
+    &lt;div className=&quot;app-shell&quot;&gt;
+      &lt;header&gt;
+        &lt;p className=&quot;brand&quot;&gt;Liga eroilor&lt;/p&gt;
+        &lt;nav className=&quot;main-nav&quot; aria-label=&quot;Navigare principală&quot;&gt;
+          &lt;NavLink to=&quot;/&quot; end&gt;Acasă&lt;/NavLink&gt;
+          &lt;NavLink to=&quot;/eroi&quot; end&gt;Eroi&lt;/NavLink&gt;
+          &lt;NavLink to=&quot;/despre&quot;&gt;Despre&lt;/NavLink&gt;
+        &lt;/nav&gt;
+      &lt;/header&gt;
+      &lt;main&gt;&lt;Outlet /&gt;&lt;/main&gt;
+      &lt;footer&gt;&lt;p&gt;Un catalog pentru exerciții.&lt;/p&gt;&lt;/footer&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default function App() {
+  return (
+    &lt;Routes&gt;
+      &lt;Route element={&lt;Layout /&gt;}&gt;
+        &lt;Route index element={&lt;h1&gt;Liga eroilor&lt;/h1&gt;} /&gt;
+        &lt;Route path=&quot;eroi&quot; element={&lt;h1&gt;Aici va fi lista eroilor&lt;/h1&gt;} /&gt;
+        &lt;Route path=&quot;despre&quot; element={&lt;h1&gt;Despre aplicație&lt;/h1&gt;} /&gt;
+        &lt;Route path=&quot;*&quot; element={&lt;h1&gt;Pagina nu există&lt;/h1&gt;} /&gt;
+      &lt;/Route&gt;
+    &lt;/Routes&gt;
+  );
+}</code></pre>
+<p>Ruta care afișează Layout nu are <code>path</code>; grupează paginile fără să adauge un segment în adresă. Copilul cu <code>index</code> este pagina implicită. Layout rămâne montat când trecem între aceste pagini.</p>
+<details><summary>Și dacă părintele are o adresă?</summary>
+<p>Exemplu de citit: o rută părinte cu <code>path="eroi"</code> și un copil cu <code>path=":heroId"</code> formează <code>/eroi/:heroId</code>. Componenta părintelui trebuie să conțină Outlet pentru a afișa copilul.</p>
+<p>În aplicația noastră folosim un singur Layout fără path și căi ușor de urmărit, precum <code>eroi/:heroId</code>.</p></details>
+<p class="verificare"><strong>Verifică:</strong> meniul și subsolul sunt vizibile pe fiecare pagină. Scoate temporar Outlet: observă de ce pagina copil nu mai apare, apoi pune-l la loc.</p><p class="nota">Pașii 6–11 explică părțile aplicației finale. Fragmentele sunt marcate prin context; la pasul 12 ai toate fișierele complete, cu importuri și dependențe.</p>
+</section>
+
+<section id="parametri">
+<h2>6. Parametri de rută: un ecran pentru fiecare erou</h2>
+
+<p>În <code>eroi/:heroId</code>, partea care începe cu <code>:</code> este dinamică. Pentru <code>/eroi/h1</code>, <code>useParams()</code> oferă <code>heroId</code> cu valoarea <code>"h1"</code>.</p>
+<pre><code class="language-jsx">// Declarație în App:
+&lt;Route path=&quot;eroi/:heroId&quot; element={&lt;HeroDetailsPage /&gt;} /&gt;
+
+// În HeroDetailsPage, după importurile necesare:
+const { heroId } = useParams();
+const { heroes } = useHeroes();
+const hero = heroes.find(item =&gt; item.id === heroId);</code></pre>
+<p>Hook-ul <code>useHeroes</code>, pe care îl construim la pasul 8, citește catalogul comun. ID-urile noastre sunt stringuri, deci comparăm direct. Dacă datele tale au ID-uri numerice, trebuie să convertești explicit; URL-ul nu le transformă automat în numere.</p>
+<p>Lista construiește adresa din ID, nu din numele care se poate schimba:</p>
+<pre><code class="language-jsx">&lt;Link to={`/eroi/${encodeURIComponent(hero.id)}`}&gt;{hero.name}&lt;/Link&gt;</code></pre>
+<p><code>encodeURIComponent</code> pregătește ID-ul pentru un segment de URL. Pentru ID-urile noastre simple, precum h1 sau un UUID, textul rămâne neschimbat.</p>
+<h3>Două situații diferite de „nu există”</h3>
+<ul><li><code>/adresa-gresita</code>: nu există o rută potrivită; ajungem la ruta <code>*</code>.</li>
+<li><code>/eroi/id-inexistent</code>: ruta se potrivește, dar nu avem eroul în date. Pagina de detalii trebuie să verifice rezultatul lui find.</li></ul>
+<pre><code class="language-jsx">if (!hero) return &lt;NotFoundPage title=&quot;Eroul nu există în catalog&quot; /&gt;;</code></pre>
+<p>Apelăm toate Hooks înaintea acestui return condiționat. La editare facem aceeași verificare: un ID necunoscut nu trebuie transformat accidental într-un erou nou.</p>
+<p class="nota">Ruta statică <code>eroi/nou</code> este mai specifică decât <code>eroi/:heroId</code>. Routerul o alege pentru formularul de creare. Nu folosim „nou” ca ID de erou.</p><p class="sursa">De citit: <a href="https://reactrouter.com/7.18.7/start/declarative/url-values">React Router 7: URL Values</a>.</p>
+</section>
+
+<section id="cautare-url">
+<h2>7. Căutarea în URL: useSearchParams</h2>
+
+<p>În <code>/eroi?q=lu</code>, <code>q</code> este un parametru de căutare. Pagina este tot lista eroilor; parametrul spune cum o filtrăm. Avantajul este că filtrul se poate păstra la refresh și într-un link copiat.</p>
+<p>În HeroesPage importăm <code>useSearchParams</code> din react-router și citim textul direct din URL:</p>
+<pre><code class="language-jsx">const [searchParams, setSearchParams] = useSearchParams();
+const query = searchParams.get(&quot;q&quot;) ?? &quot;&quot;;
+const visibleHeroes = heroes.filter(hero =&gt;
+  hero.name.toLowerCase().includes(query.trim().toLowerCase())
+);
+
+function changeQuery(value) {
+  const next = new URLSearchParams(searchParams);
+  if (value) next.set(&quot;q&quot;, value);
+  else next.delete(&quot;q&quot;);
+  setSearchParams(next, { replace: true });
+}</code></pre><pre><code class="language-jsx">&lt;label htmlFor=&quot;search&quot;&gt;Caută după nume&lt;/label&gt;
+&lt;input id=&quot;search&quot; value={query} onChange={event =&gt; changeQuery(event.target.value)} /&gt;</code></pre>
+<p>Copiem parametrii ca să păstrăm eventuale opțiuni suplimentare. Nu modificăm direct obiectul primit și nu adăugăm un state separat pentru query. Setterul schimbă adresa și declanșează navigarea.</p>
+<p><code>replace: true</code> înlocuiește intrarea curentă din istoric. Astfel, fiecare tastă nu creează un pas nou pentru Back. Un click pe erou adaugă o navigare normală, iar Back revine la lista filtrată. Linkul explicit „Înapoi la lista completă” merge la <code>/eroi</code>, fără filtru.</p>
+<p class="verificare"><strong>Verifică:</strong> cu datele inițiale, deschide direct <code>/eroi?q=lu</code>: apare Luna. Reîncarcă pagina și observă că inputul păstrează „lu”.</p><p class="sursa">De citit: <a href="https://reactrouter.com/7.18.7/api/hooks/useSearchParams">React Router 7: useSearchParams</a>.</p>
+</section>
+
+<section id="context">
+<h2>8. Context și un custom hook pentru datele comune</h2>
+
+<p>Lista, detaliile și formularul citesc aceeași colecție. Părintele <code>HeroesProvider</code> păstrează state-ul și operațiile CRUD. <strong>Context</strong> permite paginilor să le citească fără să trecem aceleași props prin fiecare nivel.</p>
+<pre><code class="language-text">BrowserRouter
+└── HeroesProvider — un singur state cu eroii
+    └── App / Routes
+        └── Layout
+            └── Outlet
+                └── pagina curentă citește useHeroes()</code></pre>
+<p>În fișierul <code>src/context/HeroesContext.js</code> definim contextul și un custom hook mic:</p>
+<pre><code class="language-js">import { createContext, useContext } from &quot;react&quot;;
+
+export const HeroesContext = createContext(null);
+
+export function useHeroes() {
+  const context = useContext(HeroesContext);
+  if (context === null) {
+    throw new Error(&quot;useHeroes trebuie folosit în interiorul HeroesProvider.&quot;);
+  }
+  return context;
+}</code></pre>
+<p>Un <strong>custom hook</strong> este o funcție al cărei nume începe cu <code>use</code> și care poate apela alte Hooks. Aici oferă un punct comun de acces și o eroare clară dacă am uitat providerul. Nu apelăm acest hook într-un if, într-o buclă sau într-un handler.</p>
+<p>Providerul este o componentă care primește <code>children</code> și furnizează o valoare descendenților. Fragment din varianta completă:</p>
+<pre><code class="language-jsx">return (
+  &lt;HeroesContext.Provider value={{ heroes, addHero, updateHero, deleteHero }}&gt;
+    {children}
+  &lt;/HeroesContext.Provider&gt;
+);</code></pre>
+<p>La fiecare modificare a colecției, paginile care citesc contextul pot afișa noile date. Avem un singur provider, deasupra rutelor. Dacă am pune câte unul în fiecare pagină, am crea colecții independente.</p>
+<p class="nota">Un custom hook nu partajează automat state. Două componente care apelează un hook cu propriul useState au două stări separate. În acest exemplu, datele sunt comune fiindcă useHeroes citește același provider.</p>
+<p>Props rămân utile pentru legături directe, precum HeroEditorPage → HeroForm. Context este potrivit aici pentru catalogul folosit de mai multe pagini. Nu mutăm toate câmpurile formularului în context.</p>
+<p>Providerul final include salvarea în localStorage din lecția 17. Folosește aceeași cheie <code>liga-eroilor-v1</code>; pe aceeași origine, recuperează eroii salvați anterior. O listă goală este validă, iar JSON-ul invalid revine la datele inițiale.</p>
+<p class="sursa">De citit: <a href="https://react.dev/learn/passing-data-deeply-with-context">React: Passing Data Deeply with Context</a>.</p><p class="sursa">De citit: <a href="https://react.dev/learn/reusing-logic-with-custom-hooks">React: Reusing Logic with Custom Hooks</a>.</p>
+</section>
+
+<section id="navigare">
+<h2>9. useNavigate după salvare și ștergere</h2>
+
+<p>La submit validăm formularul, actualizăm catalogul, apoi deschidem detaliile eroului salvat. În HeroEditorPage, <code>useNavigate()</code> este apelat la nivelul de sus al componentei; funcția obținută este folosită în handler.</p>
+<pre><code class="language-jsx">const navigate = useNavigate();
+
+function handleSave(values) {
+  let savedId;
+  if (hero) {
+    updateHero(hero.id, values);
+    savedId = hero.id;
+  } else {
+    savedId = addHero(values);
+  }
+  navigate(`/eroi/${encodeURIComponent(savedId)}`, { replace: true });
+}</code></pre>
+<p><code>addHero</code> construiește un obiect cu ID nou, cere actualizarea state-ului și întoarce ID-ul. Nu citim imediat lista heroes ca să căutăm ultimul element: setterul nu rescrie valoarea din handlerul curent.</p>
+<p>După ștergere mergem la lista eroilor. Folosim <code>replace</code> pentru a înlocui în istoric pagina eroului tocmai șters sau formularul tocmai salvat. Intrările mai vechi din istoric rămân acolo.</p>
+<pre><code class="language-jsx">function handleDelete() {
+  deleteHero(hero.id);
+  navigate(&quot;/eroi&quot;, { replace: true });
+}</code></pre>
+<p>„Anulează” este un Link către o destinație cunoscută. Evităm să ne bazăm pe <code>navigate(-1)</code> pentru acel buton: utilizatorul poate să fi deschis formularul direct, fără o pagină anterioară în aplicație.</p>
+<p class="nota">Acest CRUD salvează în state și în browser, fără backend. Dacă salvarea ar fi o cerere HTTP, navigarea ar urma după confirmarea succesului, cu stare de încărcare și tratarea erorilor.</p>
+</section>
+
+<section id="ref">
+<h2>10. useRef: punem focusul în câmp</h2>
+
+<p><code>useRef</code> păstrează o referință între randări. Prin atributul <code>ref</code> putem primi elementul DOM al unui input. Aici îl folosim pentru focus, în timp ce textul câmpului rămâne în state.</p>
+<p>În HeroForm, din fișierul HeroEditorPage.jsx:</p>
+<pre><code class="language-jsx">const nameRef = useRef(null);
+
+useEffect(() =&gt; {
+  nameRef.current?.focus();
+}, []);</code></pre><pre><code class="language-jsx">&lt;input
+  ref={nameRef}
+  id=&quot;hero-name&quot;
+  value={name}
+  onChange={event =&gt; setName(event.target.value)}
+/&gt;</code></pre>
+<p>Inițial current este null. După crearea inputului, React pune acolo elementul, iar efectul îi dă focus. <code>?.</code> apelează focus doar dacă elementul există. În varianta completă avem și o referință pentru superputere, ca să focalizăm câmpul cu o valoare invalidă.</p>
+<div class="tabel-container"><table><caption>State sau ref?</caption><thead><tr><th scope="col">Avem nevoie de…</th><th scope="col">Alegem</th><th scope="col">Motiv</th></tr></thead><tbody>
+<tr><td>Textul controlat al inputului</td><td>useState</td><td>Schimbarea lui trebuie reflectată în interfață</td></tr>
+<tr><td>Elementul input, pentru focus</td><td>useRef</td><td>Apelăm o metodă a browserului</td></tr>
+<tr><td>Eroul ales din URL</td><td>useParams + find</td><td>Îl calculăm din URL și catalog</td></tr>
+</tbody></table></div>
+<p>Schimbarea lui <code>ref.current</code> nu declanșează o randare. Nu îl folosim ca înlocuitor pentru state și nu rescriem manual textul sau copiii elementelor pe care React le gestionează.</p>
+<p class="verificare"><strong>Verifică:</strong> în aplicația finală, intră pe formular: poți începe imediat să scrii numele. La un câmp alcătuit din spații, salvarea este oprită și focusul revine la câmpul invalid.</p><p class="sursa">De citit: <a href="https://react.dev/learn/manipulating-the-dom-with-refs">React: Manipulating the DOM with Refs</a>.</p>
+</section>
+
+<section id="identitate">
+<h2>11. State local și resetarea formularului cu key</h2>
+
+<p>Formularul ține local numele, superputerea și eroarea. Catalogul comun se schimbă doar la salvare. Plecarea de pe formular pierde modificările nesalvate; în această lecție nu există salvare automată a ciornei.</p>
+<p>Același HeroEditorPage servește două rute: <code>eroi/nou</code> și <code>eroi/:heroId/editeaza</code>. Un formular deschis pentru alt erou trebuie să pornească de la datele acelui erou:</p>
+<pre><code class="language-jsx">&lt;HeroForm
+  key={heroId ?? &quot;new&quot;}
+  initialHero={hero}
+  onSave={handleSave}
+  cancelTo={hero ? `/eroi/${encodeURIComponent(hero.id)}` : &quot;/eroi&quot;}
+/&gt;</code></pre>
+<p>În HeroForm folosim <code>useState(initialHero?.name ?? "")</code>. Argumentul este valoarea de pornire; nu sincronizează automat state-ul când props se schimbă.</p>
+<p><code>key</code> stabilește identitatea formularului. Când trecem la alt heroId, React creează un formular nou: state-ul este inițializat pentru noul erou, iar efectul de focus rulează la montarea lui. Pentru „nou” folosim o cheie fixă.</p>
+<p class="nota">Nu pune numele eroului, un număr aleator sau data curentă în key. O cheie care se schimbă la fiecare randare poate goli câmpurile și pierde focusul. Cheia nu devine un prop obișnuit al copilului.</p>
+<p>Distincția de ținut minte: schimbarea rutei poate înlocui pagina, dar providerul de deasupra rutelor rămâne. Un refresh repornește întreaga aplicație; localStorage este cel care recuperează catalogul în acel caz.</p>
+<p class="sursa">De citit: <a href="https://react.dev/learn/preserving-and-resetting-state">React: Preserving and Resetting State</a>.</p>
+</section>
+
+<section id="aplicatie">
+<h2>12. Aplicația completă: Liga eroilor cu rute</h2>
+
+<p>În proiectul Vite cu <code>react-router@7</code> instalat, creează sau înlocuiește cele <strong>12 fișiere</strong> de mai jos. Sunt incluse datele, persistența și CSS-ul, astfel încât nu trebuie să combini manual fragmente din cele două lecții.</p>
+<p>Versiunea finală înlocuiește main.jsx și App.jsx de la punctele de control. Componentele HeroList, HeroDetails și HeroForm din lecția 17 nu mai sunt importate; le poți păstra pentru comparație. Nu schimba package.json și configurarea Vite în afara instalării routerului.</p>
+<pre><code class="language-text">src/
+├── main.jsx
+├── App.jsx
+├── data.js
+├── storage.js
+├── index.css
+├── context/
+│   ├── HeroesContext.js
+│   └── HeroesProvider.jsx
+├── components/
+│   └── Layout.jsx
+└── pages/
+    ├── HeroesPage.jsx
+    ├── HeroDetailsPage.jsx
+    ├── HeroEditorPage.jsx   ← conține și formularul local
+    └── NotFoundPage.jsx</code></pre>
+<p>„Descarcă fișierul” salvează numele simplu, de exemplu App.jsx. Mută-l apoi în directorul din titlul blocului. Toate fișierele sunt disponibile și prin copiere manuală.</p>
+<details class="fisier"><summary>src/main.jsx — fișier complet</summary><pre><code class="language-jsx" data-filename="src/main.jsx">import { StrictMode } from &quot;react&quot;;
+import { createRoot } from &quot;react-dom/client&quot;;
+import { BrowserRouter } from &quot;react-router&quot;;
+import App from &quot;./App.jsx&quot;;
+import HeroesProvider from &quot;./context/HeroesProvider.jsx&quot;;
+import &quot;./index.css&quot;;
+
+createRoot(document.getElementById(&quot;root&quot;)).render(
+  &lt;StrictMode&gt;
+    &lt;BrowserRouter&gt;
+      &lt;HeroesProvider&gt;
+        &lt;App /&gt;
+      &lt;/HeroesProvider&gt;
+    &lt;/BrowserRouter&gt;
+  &lt;/StrictMode&gt;
+);</code></pre></details>
+<details class="fisier"><summary>src/App.jsx — fișier complet</summary><pre><code class="language-jsx" data-filename="src/App.jsx">import { Link, Route, Routes } from &quot;react-router&quot;;
+import Layout from &quot;./components/Layout.jsx&quot;;
+import HeroesPage from &quot;./pages/HeroesPage.jsx&quot;;
+import HeroDetailsPage from &quot;./pages/HeroDetailsPage.jsx&quot;;
+import HeroEditorPage from &quot;./pages/HeroEditorPage.jsx&quot;;
+import NotFoundPage from &quot;./pages/NotFoundPage.jsx&quot;;
+import { useHeroes } from &quot;./context/HeroesContext.js&quot;;
+
+function HomePage() {
+  const { heroes } = useHeroes();
+  return (
+    &lt;section&gt;
+      &lt;h1&gt;Liga eroilor&lt;/h1&gt;
+      &lt;p&gt;Avem {heroes.length} eroi în catalog.&lt;/p&gt;
+      &lt;Link to=&quot;/eroi&quot;&gt;Explorează echipa&lt;/Link&gt;
+    &lt;/section&gt;
+  );
+}
+
+function AboutPage() {
+  return (
+    &lt;section&gt;
+      &lt;h1&gt;Despre aplicație&lt;/h1&gt;
+      &lt;p&gt;Un CRUD cu React, rute și date păstrate în browserul curent.&lt;/p&gt;
+    &lt;/section&gt;
+  );
+}
+
+export default function App() {
+  return (
+    &lt;Routes&gt;
+      &lt;Route element={&lt;Layout /&gt;}&gt;
+        &lt;Route index element={&lt;HomePage /&gt;} /&gt;
+        &lt;Route path=&quot;eroi&quot; element={&lt;HeroesPage /&gt;} /&gt;
+        &lt;Route path=&quot;eroi/nou&quot; element={&lt;HeroEditorPage /&gt;} /&gt;
+        &lt;Route path=&quot;eroi/:heroId&quot; element={&lt;HeroDetailsPage /&gt;} /&gt;
+        &lt;Route path=&quot;eroi/:heroId/editeaza&quot; element={&lt;HeroEditorPage /&gt;} /&gt;
+        &lt;Route path=&quot;despre&quot; element={&lt;AboutPage /&gt;} /&gt;
+        &lt;Route path=&quot;*&quot; element={&lt;NotFoundPage /&gt;} /&gt;
+      &lt;/Route&gt;
+    &lt;/Routes&gt;
+  );
+}</code></pre></details>
+<details class="fisier"><summary>src/context/HeroesContext.js — fișier complet</summary><pre><code class="language-js" data-filename="src/context/HeroesContext.js">import { createContext, useContext } from &quot;react&quot;;
+
+export const HeroesContext = createContext(null);
+
+export function useHeroes() {
+  const context = useContext(HeroesContext);
+  if (context === null) {
+    throw new Error(&quot;useHeroes trebuie folosit în interiorul HeroesProvider.&quot;);
+  }
+  return context;
+}</code></pre></details>
+<details class="fisier"><summary>src/context/HeroesProvider.jsx — fișier complet</summary><pre><code class="language-jsx" data-filename="src/context/HeroesProvider.jsx">import { useEffect, useState } from &quot;react&quot;;
+import { HeroesContext } from &quot;./HeroesContext.js&quot;;
+import { loadHeroes, storageKey } from &quot;../storage.js&quot;;
+
+export default function HeroesProvider({ children }) {
+  const [heroes, setHeroes] = useState(loadHeroes);
+
+  useEffect(() =&gt; {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(heroes));
+    } catch (error) {
+      console.warn(&quot;Eroii rămân în memorie; salvarea în browser nu a reușit.&quot;, error);
+    }
+  }, [heroes]);
+
+  function addHero(values) {
+    const hero = { ...values, id: crypto.randomUUID() };
+    setHeroes(current =&gt; [...current, hero]);
+    return hero.id;
+  }
+
+  function updateHero(id, values) {
+    setHeroes(current =&gt; current.map(hero =&gt;
+      hero.id === id ? { ...hero, ...values, id: hero.id } : hero
+    ));
+  }
+
+  function deleteHero(id) {
+    setHeroes(current =&gt; current.filter(hero =&gt; hero.id !== id));
+  }
+
+  return (
+    &lt;HeroesContext.Provider value={{ heroes, addHero, updateHero, deleteHero }}&gt;
+      {children}
+    &lt;/HeroesContext.Provider&gt;
+  );
+}</code></pre></details>
+<details class="fisier"><summary>src/components/Layout.jsx — fișier complet</summary><pre><code class="language-jsx" data-filename="src/components/Layout.jsx">import { NavLink, Outlet } from &quot;react-router&quot;;
+
+export default function Layout() {
+  return (
+    &lt;div className=&quot;app-shell&quot;&gt;
+      &lt;header&gt;
+        &lt;p className=&quot;brand&quot;&gt;Liga eroilor · React Routes&lt;/p&gt;
+        &lt;nav className=&quot;main-nav&quot; aria-label=&quot;Navigare principală&quot;&gt;
+          &lt;NavLink to=&quot;/&quot; end&gt;Acasă&lt;/NavLink&gt;
+          &lt;NavLink to=&quot;/eroi&quot; end&gt;Eroi&lt;/NavLink&gt;
+          &lt;NavLink to=&quot;/eroi/nou&quot;&gt;Adaugă erou&lt;/NavLink&gt;
+          &lt;NavLink to=&quot;/despre&quot;&gt;Despre&lt;/NavLink&gt;
+        &lt;/nav&gt;
+      &lt;/header&gt;
+      &lt;main&gt;
+        &lt;Outlet /&gt;
+      &lt;/main&gt;
+      &lt;footer&gt;&lt;p&gt;Un catalog pentru exerciții.&lt;/p&gt;&lt;/footer&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></details>
+<details class="fisier"><summary>src/pages/HeroesPage.jsx — fișier complet</summary><pre><code class="language-jsx" data-filename="src/pages/HeroesPage.jsx">import { Link, useSearchParams } from &quot;react-router&quot;;
+import { useHeroes } from &quot;../context/HeroesContext.js&quot;;
+
+export default function HeroesPage() {
+  const { heroes } = useHeroes();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get(&quot;q&quot;) ?? &quot;&quot;;
+  const visibleHeroes = heroes.filter(hero =&gt;
+    hero.name.toLowerCase().includes(query.trim().toLowerCase())
+  );
+
+  function changeQuery(value) {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(&quot;q&quot;, value);
+    else next.delete(&quot;q&quot;);
+    setSearchParams(next, { replace: true });
+  }
+
+  return (
+    &lt;section&gt;
+      &lt;h1&gt;Eroii echipei&lt;/h1&gt;
+      &lt;label htmlFor=&quot;search&quot;&gt;Caută după nume&lt;/label&gt;
+      &lt;input id=&quot;search&quot; value={query} onChange={event =&gt; changeQuery(event.target.value)} /&gt;
+      &lt;p role=&quot;status&quot;&gt;{visibleHeroes.length} din {heroes.length} eroi afișați&lt;/p&gt;
+      {visibleHeroes.length === 0 ? (
+        &lt;p&gt;Nu există eroi de afișat. Schimbă căutarea sau adaugă un erou.&lt;/p&gt;
+      ) : (
+        &lt;ul className=&quot;hero-list&quot;&gt;
+          {visibleHeroes.map(hero =&gt; (
+            &lt;li key={hero.id}&gt;
+              &lt;Link to={`/eroi/${encodeURIComponent(hero.id)}`}&gt;{hero.name}&lt;/Link&gt;
+              &lt;span&gt;{hero.power}&lt;/span&gt;
+            &lt;/li&gt;
+          ))}
+        &lt;/ul&gt;
+      )}
+      &lt;Link to=&quot;/eroi/nou&quot;&gt;Adaugă un erou&lt;/Link&gt;
+    &lt;/section&gt;
+  );
+}</code></pre></details>
+<details class="fisier"><summary>src/pages/HeroDetailsPage.jsx — fișier complet</summary><pre><code class="language-jsx" data-filename="src/pages/HeroDetailsPage.jsx">import { Link, useNavigate, useParams } from &quot;react-router&quot;;
+import { useHeroes } from &quot;../context/HeroesContext.js&quot;;
+import NotFoundPage from &quot;./NotFoundPage.jsx&quot;;
+
+export default function HeroDetailsPage() {
+  const { heroId } = useParams();
+  const { heroes, deleteHero } = useHeroes();
+  const navigate = useNavigate();
+  const hero = heroes.find(item =&gt; item.id === heroId);
+
+  if (!hero) return &lt;NotFoundPage title=&quot;Eroul nu există în catalog&quot; /&gt;;
+
+  function handleDelete() {
+    deleteHero(hero.id);
+    navigate(&quot;/eroi&quot;, { replace: true });
+  }
+
+  return (
+    &lt;section&gt;
+      &lt;h1&gt;{hero.name}&lt;/h1&gt;
+      &lt;p&gt;Superputere: {hero.power}&lt;/p&gt;
+      &lt;div className=&quot;actions&quot;&gt;
+        &lt;Link to={`/eroi/${encodeURIComponent(hero.id)}/editeaza`}&gt;Editează&lt;/Link&gt;
+        &lt;button type=&quot;button&quot; className=&quot;secondary&quot; onClick={handleDelete}&gt;Șterge&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;p&gt;&lt;Link to=&quot;/eroi&quot;&gt;Înapoi la lista completă&lt;/Link&gt;&lt;/p&gt;
+    &lt;/section&gt;
+  );
+}</code></pre></details>
+<details class="fisier"><summary>src/pages/HeroEditorPage.jsx — fișier complet</summary><pre><code class="language-jsx" data-filename="src/pages/HeroEditorPage.jsx">import { useEffect, useRef, useState } from &quot;react&quot;;
+import { Link, useNavigate, useParams } from &quot;react-router&quot;;
+import { useHeroes } from &quot;../context/HeroesContext.js&quot;;
+import NotFoundPage from &quot;./NotFoundPage.jsx&quot;;
+
+function HeroForm({ initialHero, onSave, cancelTo }) {
+  const [name, setName] = useState(initialHero?.name ?? &quot;&quot;);
+  const [power, setPower] = useState(initialHero?.power ?? &quot;&quot;);
+  const [error, setError] = useState(&quot;&quot;);
+  const nameRef = useRef(null);
+  const powerRef = useRef(null);
+
+  useEffect(() =&gt; {
+    nameRef.current?.focus();
+  }, []);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const values = { name: name.trim(), power: power.trim() };
+    if (values.name.length &lt; 2 || values.power.length &lt; 2) {
+      setError(&quot;Numele și superputerea trebuie să aibă minimum 2 caractere, fără spațiile de la capete.&quot;);
+      if (values.name.length &lt; 2) nameRef.current?.focus();
+      else powerRef.current?.focus();
+      return;
+    }
+    onSave(values);
+  }
+
+  return (
+    &lt;form onSubmit={handleSubmit}&gt;
+      &lt;label htmlFor=&quot;hero-name&quot;&gt;Nume&lt;/label&gt;
+      &lt;input
+        ref={nameRef}
+        id=&quot;hero-name&quot;
+        value={name}
+        onChange={event =&gt; { setName(event.target.value); setError(&quot;&quot;); }}
+        required minLength={2} maxLength={40}
+        aria-describedby=&quot;form-error&quot;
+      /&gt;
+      &lt;label htmlFor=&quot;hero-power&quot;&gt;Superputere&lt;/label&gt;
+      &lt;input
+        ref={powerRef}
+        id=&quot;hero-power&quot;
+        value={power}
+        onChange={event =&gt; { setPower(event.target.value); setError(&quot;&quot;); }}
+        required minLength={2} maxLength={80}
+        aria-describedby=&quot;form-error&quot;
+      /&gt;
+      &lt;p id=&quot;form-error&quot; role=&quot;alert&quot; className=&quot;error&quot;&gt;{error}&lt;/p&gt;
+      &lt;div className=&quot;actions&quot;&gt;
+        &lt;button type=&quot;submit&quot;&gt;{initialHero ? &quot;Salvează modificările&quot; : &quot;Adaugă&quot;}&lt;/button&gt;
+        &lt;Link to={cancelTo}&gt;Anulează&lt;/Link&gt;
+      &lt;/div&gt;
+    &lt;/form&gt;
+  );
+}
+
+export default function HeroEditorPage() {
+  const { heroId } = useParams();
+  const { heroes, addHero, updateHero } = useHeroes();
+  const navigate = useNavigate();
+  const hero = heroes.find(item =&gt; item.id === heroId);
+
+  if (heroId !== undefined &amp;&amp; !hero) {
+    return &lt;NotFoundPage title=&quot;Eroul nu există în catalog&quot; /&gt;;
+  }
+
+  function handleSave(values) {
+    let savedId;
+    if (hero) {
+      updateHero(hero.id, values);
+      savedId = hero.id;
+    } else {
+      savedId = addHero(values);
+    }
+    navigate(`/eroi/${encodeURIComponent(savedId)}`, { replace: true });
+  }
+
+  return (
+    &lt;section&gt;
+      &lt;h1&gt;{hero ? `Editează: ${hero.name}` : &quot;Adaugă un erou&quot;}&lt;/h1&gt;
+      &lt;HeroForm
+        key={heroId ?? &quot;new&quot;}
+        initialHero={hero}
+        onSave={handleSave}
+        cancelTo={hero ? `/eroi/${encodeURIComponent(hero.id)}` : &quot;/eroi&quot;}
+      /&gt;
+    &lt;/section&gt;
+  );
+}</code></pre></details>
+<details class="fisier"><summary>src/pages/NotFoundPage.jsx — fișier complet</summary><pre><code class="language-jsx" data-filename="src/pages/NotFoundPage.jsx">import { Link } from &quot;react-router&quot;;
+
+export default function NotFoundPage({ title = &quot;Pagina nu există&quot; }) {
+  return (
+    &lt;section&gt;
+      &lt;h1&gt;{title}&lt;/h1&gt;
+      &lt;p&gt;Verifică adresa sau revino la catalog.&lt;/p&gt;
+      &lt;Link to=&quot;/eroi&quot;&gt;Vezi eroii disponibili&lt;/Link&gt;
+    &lt;/section&gt;
+  );
+}</code></pre></details>
+<details class="fisier"><summary>src/data.js — fișier complet</summary><pre><code class="language-js" data-filename="src/data.js">export const initialHeroes = [
+  { id: &quot;h1&quot;, name: &quot;Luna&quot;, power: &quot;Controlează lumina&quot; },
+  { id: &quot;h2&quot;, name: &quot;Atlas&quot;, power: &quot;Ridică obiecte grele&quot; },
+  { id: &quot;h3&quot;, name: &quot;Nova&quot;, power: &quot;Zboară&quot; }
+];</code></pre></details>
+<details class="fisier"><summary>src/storage.js — fișier complet</summary><pre><code class="language-js" data-filename="src/storage.js">import { initialHeroes } from &quot;./data.js&quot;;
+
+export const storageKey = &quot;liga-eroilor-v1&quot;;
+
+export function loadHeroes() {
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved === null) return initialHeroes;
+
+    const heroes = JSON.parse(saved);
+    const isValid = Array.isArray(heroes) &amp;&amp; heroes.every(hero =&gt;
+      hero !== null &amp;&amp; typeof hero === &quot;object&quot; &amp;&amp;
+      typeof hero.id === &quot;string&quot; &amp;&amp; hero.id.length &gt; 0 &amp;&amp;
+      typeof hero.name === &quot;string&quot; &amp;&amp; hero.name.trim().length &gt;= 2 &amp;&amp;
+      typeof hero.power === &quot;string&quot; &amp;&amp; hero.power.trim().length &gt;= 2
+    );
+    if (!isValid) return initialHeroes;
+    if (new Set(heroes.map(hero =&gt; hero.id)).size !== heroes.length) {
+      return initialHeroes;
+    }
+    return heroes;
+  } catch {
+    return initialHeroes;
+  }
+}</code></pre></details>
+<details class="fisier" id="fisier-css"><summary>src/index.css — fișier complet</summary><pre><code class="language-css" data-filename="src/index.css">* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+  color: #222;
+  background: #f7f7f7;
+}
+.app-shell { max-width: 860px; margin: 28px auto; padding: 0 16px; }
+h1, h2, a, .brand { color: #67328f; }
+h1 { font-size: 28px; }
+.brand { font-size: 20px; font-weight: bold; }
+section { margin: 24px 0; padding: 20px; background: white; border: 1px solid #ddd; border-radius: 10px; }
+.main-nav, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.main-nav a { padding: 8px 12px; min-height: 44px; border: 1px solid #67328f; border-radius: 6px; }
+.main-nav a.active { color: white; background: #67328f; font-weight: bold; }
+.hero-list { list-style: none; padding: 0; }
+.hero-list li { padding: 12px 0; border-bottom: 1px solid #ddd; }
+.hero-list a { display: inline-block; padding: 8px 0; font-weight: bold; }
+.hero-list span { display: block; }
+label { display: block; margin-top: 12px; font-weight: bold; }
+input, select, button { min-height: 44px; max-width: 100%; font: inherit; }
+input, select { width: 100%; padding: 8px; border: 1px solid #777; border-radius: 5px; }
+button { padding: 8px 14px; color: white; background: #67328f; border: 1px solid #67328f; border-radius: 6px; cursor: pointer; }
+button.secondary { color: #67328f; background: white; }
+button:hover { color: white; background: #512571; }
+.actions a { display: inline-block; padding: 8px 0; }
+:focus-visible { outline: 3px solid #222; outline-offset: 3px; }
+.error { color: #a32119; }
+p, h1, a, button, .hero-list { overflow-wrap: anywhere; }
+footer { margin-top: 24px; font-size: 14px; }</code></pre></details>
+<h3>Urmărește o salvare de la început la sfârșit</h3>
+<ol><li>HeroForm citește și validează câmpurile, apoi apelează onSave.</li>
+<li>HeroEditorPage alege addHero sau updateHero.</li>
+<li>HeroesProvider înlocuiește lista din state; efectul o salvează în localStorage.</li>
+<li>Pagina navighează la ID-ul salvat; HeroDetailsPage citește aceeași colecție prin context.</li></ol>
+<p>Dacă ai păstrat date din lecția 17, catalogul pornește cu acelea. Într-un browser fără date salvate, pornește cu Luna, Atlas și Nova. Ștergerea unui erou este imediată.</p>
+<p class="nota">localStorage este local browserului și originii curente. Un link către un erou nou nu îi trimite automat acel erou altui utilizator. Pe alt dispozitiv, fără aceleași date, pagina poate afișa „Eroul nu există în catalog”.</p>
+</section>
+
+<section id="reducer">
+<h2>13. Opțional: grupăm regulile cu useReducer</h2>
+
+<p>Dacă operațiile asupra colecției devin mai numeroase, le putem descrie prin <strong>acțiuni</strong>. Un <strong>reducer</strong> primește state-ul curent și o acțiune și întoarce state-ul următor. <code>dispatch</code> trimite acțiunea către React.</p>
+<pre><code class="language-jsx">// Ideea, într-un fragment:
+dispatch({ type: &quot;deleted&quot;, id: &quot;h1&quot; });
+
+// Regula din reducer pentru această acțiune:
+// return heroes.filter(hero =&gt; hero.id !== action.id);</code></pre>
+<p>Nu schimbăm paginile și nici interfața contextului: ele continuă să folosească heroes, addHero, updateHero și deleteHero. Alegerea useState sau useReducer ține de organizarea regulilor.</p>
+<details><summary>Varianta completă cu reducer: înlocuiește doar HeroesProvider.jsx</summary>
+<p>Acesta este un înlocuitor pentru providerul de la pasul 12. Nu adăuga un al doilea provider și nu păstra ambele versiuni în același fișier.</p>
+<pre><code class="language-jsx" data-filename="src/context/HeroesProvider.jsx">import { useEffect, useReducer } from &quot;react&quot;;
+import { HeroesContext } from &quot;./HeroesContext.js&quot;;
+import { loadHeroes, storageKey } from &quot;../storage.js&quot;;
+
+function heroesReducer(heroes, action) {
+  switch (action.type) {
+    case &quot;added&quot;:
+      return [...heroes, action.hero];
+    case &quot;updated&quot;:
+      return heroes.map(hero =&gt;
+        hero.id === action.id ? { ...hero, ...action.values, id: hero.id } : hero
+      );
+    case &quot;deleted&quot;:
+      return heroes.filter(hero =&gt; hero.id !== action.id);
+    default:
+      throw new Error(`Acțiune necunoscută: ${action.type}`);
+  }
+}
+
+export default function HeroesProvider({ children }) {
+  const [heroes, dispatch] = useReducer(heroesReducer, undefined, loadHeroes);
+
+  useEffect(() =&gt; {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(heroes));
+    } catch (error) {
+      console.warn(&quot;Eroii rămân în memorie; salvarea în browser nu a reușit.&quot;, error);
+    }
+  }, [heroes]);
+
+  function addHero(values) {
+    const hero = { ...values, id: crypto.randomUUID() };
+    dispatch({ type: &quot;added&quot;, hero });
+    return hero.id;
+  }
+
+  function updateHero(id, values) {
+    dispatch({ type: &quot;updated&quot;, id, values });
+  }
+
+  function deleteHero(id) {
+    dispatch({ type: &quot;deleted&quot;, id });
+  }
+
+  return (
+    &lt;HeroesContext.Provider value={{ heroes, addHero, updateHero, deleteHero }}&gt;
+      {children}
+    &lt;/HeroesContext.Provider&gt;
+  );
+}</code></pre>
+<p>Al treilea argument al useReducer este funcția de inițializare. Generăm ID-ul în handler, înainte de dispatch. Reducerul nu scrie în localStorage, nu navighează și nu modifică array-ul primit. Scrierea rămâne în efect.</p>
+</details>
+<p class="verificare"><strong>Verifică:</strong> după înlocuirea providerului, crearea, editarea, ștergerea și persistența funcționează la fel. Ar trebui să poți explica unde este acum fiecare regulă.</p><p class="sursa">De citit: <a href="https://react.dev/learn/extracting-state-logic-into-a-reducer">React: Extracting State Logic into a Reducer</a>.</p>
+</section>
+
+<section id="refresh">
+<h2>14. Refresh pe o rută și pregătirea pentru publicare</h2>
+
+<p>La un click pe Link, routerul din browser schimbă pagina. La refresh sau când introduci direct <code>/eroi/h1</code>, browserul cere acea adresă serverului. Aplicația React trebuie mai întâi încărcată pentru a putea interpreta ruta.</p>
+<p>Serverul Vite de dezvoltare gestionează acest caz. La publicarea unei aplicații cu BrowserRouter, hostingul trebuie configurat să servească <code>index.html</code> pentru rutele aplicației care nu sunt fișiere reale. Fișierele CSS, JavaScript și eventualele endpoint-uri API trebuie să rămână accesibile la adresele lor.</p>
+<pre><code class="language-bash">npm run lint
+npm run build
+npm run preview</code></pre>
+<p>Deschide adresa din terminal, intră direct pe <code>/eroi/h1</code> și dă refresh. Dacă ai șters acel erou, folosește un ID care există. Preview verifică build-ul local; nu confirmă configurarea hostingului final. Portul diferit înseamnă și un localStorage diferit.</p>
+<details><summary>Alternativă pentru hosting static fără reguli de redirecționare: HashRouter</summary>
+<p>În main.jsx înlocuiește importul BrowserRouter cu <code>import { HashRouter } from "react-router";</code> și ambele taguri BrowserRouter cu HashRouter. Păstrează providerul și App în interior. Nu folosi ambele routere simultan.</p>
+<p>Adresa devine, de exemplu, <code>https://exemplu.ro/#/eroi/h1</code>. Fragmentul de după <code>#</code> nu este trimis serverului; rutele sunt interpretate în browser. Valorile to și path rămân aceleași, fără să adaugi manual #.</p>
+<p>Dacă publici într-un subdirector, trebuie configurată și calea de bază a asset-urilor Vite. HashRouter rezolvă forma URL-ului rutelor, nu calea fișierelor CSS și JavaScript.</p>
+</details>
+<p class="nota">O pagină „nu există” desenată de React nu setează singură un status HTTP 404. Acest exemplu arată fallback-ul interfeței; statusurile HTTP reale țin și de server.</p><p class="sursa">De citit: <a href="https://reactrouter.com/7.18.7/api/declarative-routers/HashRouter">React Router 7: HashRouter</a>.</p><p class="sursa">De citit: <a href="https://reactrouter.com/7.18.7/how-to/spa">React Router 7: Single Page App</a>.</p>
+</section>
+
+<section id="verificare">
+<h2>15. Tur de verificare și greșeli frecvente</h2>
+
+<ol class="lista-verificare">
+<li>Deschide Acasă, Eroi și Despre. URL-ul, conținutul și linkul activ se schimbă.</li>
+<li>În catalog caută „lu”, intră pe Luna și apasă Back în browser. Revii la căutarea păstrată în URL.</li>
+<li>Adaugă Orion cu o superputere. După salvare ajungi la detaliile lui; mergi Acasă și verifică totalul.</li>
+<li>Reîncarcă adresa lui Orion în același browser și pe același port. Datele salvate sunt recuperate.</li>
+<li>Editează eroul, apoi anulează. Datele salvate nu se schimbă. Repetă și salvează: ID-ul și numărul eroilor rămân aceleași.</li>
+<li>Treci de la editarea unui erou la „Adaugă erou”. Formularul este gol, cu focus în câmpul de nume.</li>
+<li>Încearcă valori goale sau alcătuite din spații. Nu se salvează nimic.</li>
+<li>Șterge eroul. Ajungi la listă; vechea lui adresă afișează mesajul pentru erou inexistent.</li>
+<li>Testează <code>/nu-exista</code>, <code>/eroi/id-inexistent</code> și <code>/eroi/id-inexistent/editeaza</code>. Niciuna nu ar trebui să producă un ecran alb.</li>
+<li>Șterge toți eroii, apoi reîncarcă. Catalogul rămâne gol și permite adăugarea.</li>
+</ol>
+<div class="tabel-container"><table><caption>Ce verificăm când ceva nu merge</caption><thead><tr><th scope="col">Simptom</th><th scope="col">Ce verificăm</th></tr></thead><tbody>
+<tr><td>Un hook de router spune că lipsește contextul</td><td>Componenta trebuie să fie în interiorul BrowserRouter. Verifică main.jsx.</td></tr>
+<tr><td>Eroare despre două routere</td><td>Păstrează un singur BrowserRouter sau HashRouter la rădăcină.</td></tr>
+<tr><td>Meniul apare, pagina nu</td><td>Layout conține Outlet? Pagina este copilul rutei cu Layout?</td></tr>
+<tr><td>useHeroes semnalează lipsa providerului</td><td>Folosește varianta finală de main.jsx, cu un singur HeroesProvider în jurul App.</td></tr>
+<tr><td>Eroii par diferiți între pagini</td><td>Nu crea un provider nou în fiecare pagină și nu duplica lista în state local.</td></tr>
+<tr><td>Câmpurile păstrează datele altui erou</td><td>Verifică key pe HeroForm și diferența dintre valoarea inițială și state.</td></tr>
+<tr><td>Back trece prin fiecare literă căutată</td><td>Folosește replace în setSearchParams pentru filtrarea la fiecare tastă.</td></tr>
+<tr><td>Clickul merge, refresh-ul dă eroare de server</td><td>Verifică fallback-ul către index.html al hostingului sau varianta HashRouter.</td></tr>
+<tr><td>Erou nou absent într-un alt browser</td><td>Catalogul este local. URL-ul conține un ID, nu toate datele eroului.</td></tr>
+</tbody></table></div>
+<p>Pentru a reveni la datele inițiale în acest exercițiu, poți rula în consola browserului <code>localStorage.removeItem("liga-eroilor-v1")</code> și reîncărca imediat. Aceasta șterge catalogul local salvat de lecțiile 17 și 18 pe aceeași origine.</p>
+<p>La final ar trebui să poți explica unde stă fiecare informație: ID-ul și filtrul în URL, colecția în provider, câmpurile în formular, iar referințele DOM în ref-uri.</p>
+
+</section>
+
+<section id="teme">
+<h2>16. Două teme cu rezolvări</h2>
+
+<h3>Tema 1: pagina Contact</h3>
+<p>Adaugă o pagină <code>/contact</code>, un link activ în meniul comun și un link din pagină înapoi la Acasă. Antetul și subsolul trebuie păstrate.</p>
+<p class="verificare"><strong>Verifică:</strong> pagina funcționează atât din meniu, cât și prin introducerea directă a adresei. Linkul Contact este evidențiat doar pe pagina lui.</p>
+<details class="rezolvare"><summary>Arată rezolvarea temei 1</summary>
+<p>Creează <code>src/pages/ContactPage.jsx</code>:</p>
+<pre><code class="language-jsx" data-filename="src/pages/ContactPage.jsx">import { Link } from &quot;react-router&quot;;
+
+export default function ContactPage() {
+  return (
+    &lt;section&gt;
+      &lt;h1&gt;Contact&lt;/h1&gt;
+      &lt;p&gt;Acesta este un proiect de exercițiu.&lt;/p&gt;
+      &lt;Link to=&quot;/&quot;&gt;Înapoi acasă&lt;/Link&gt;
+    &lt;/section&gt;
+  );
+}</code></pre>
+<p>În App adaugă importul <code>import ContactPage from "./pages/ContactPage.jsx";</code>, apoi ruta de mai jos în interiorul rutei cu Layout:</p>
+<pre><code class="language-jsx">&lt;Route path=&quot;contact&quot; element={&lt;ContactPage /&gt;} /&gt;</code></pre>
+<p>În nav-ul din Layout adaugă:</p>
+<pre><code class="language-jsx">&lt;NavLink to=&quot;/contact&quot;&gt;Contact&lt;/NavLink&gt;</code></pre></details>
+<h3>Tema 2: sortare păstrată în URL</h3>
+<p>Adaugă în catalog un select cu „Ordinea inițială” și „După nume”. Pentru a doua variantă folosește <code>sort=name</code>. Căutarea și sortarea trebuie să funcționeze împreună și după refresh, fără să modifici ordinea colecției din context.</p>
+<p class="verificare"><strong>Verifică:</strong> cu datele inițiale, <code>/eroi?sort=name</code> afișează Atlas, Luna, Nova. Când scrii în căutare, parametrul sort rămâne în URL. Un q fără rezultate afișează mesajul pentru lista goală.</p>
+<details class="rezolvare"><summary>Arată rezolvarea temei 2</summary>
+<p>În HeroesPage păstrează query și înlocuiește calculul lui visibleHeroes cu:</p>
+<pre><code class="language-jsx">const sort = searchParams.get(&quot;sort&quot;) === &quot;name&quot; ? &quot;name&quot; : &quot;default&quot;;
+const filteredHeroes = heroes.filter(hero =&gt;
+  hero.name.toLowerCase().includes(query.trim().toLowerCase())
+);
+const visibleHeroes = sort === &quot;name&quot;
+  ? [...filteredHeroes].sort((a, b) =&gt; a.name.localeCompare(b.name, &quot;ro&quot;))
+  : filteredHeroes;
+
+function changeSort(value) {
+  const next = new URLSearchParams(searchParams);
+  if (value === &quot;name&quot;) next.set(&quot;sort&quot;, &quot;name&quot;);
+  else next.delete(&quot;sort&quot;);
+  setSearchParams(next, { replace: true });
+}</code></pre>
+<p>După inputul de căutare, în JSX, adaugă:</p>
+<pre><code class="language-jsx">&lt;label htmlFor=&quot;sort&quot;&gt;Ordine&lt;/label&gt;
+&lt;select id=&quot;sort&quot; value={sort} onChange={event =&gt; changeSort(event.target.value)}&gt;
+  &lt;option value=&quot;default&quot;&gt;Ordinea inițială&lt;/option&gt;
+  &lt;option value=&quot;name&quot;&gt;După nume&lt;/option&gt;
+&lt;/select&gt;</code></pre>
+<p><code>sort()</code> modifică array-ul pe care este apelat. De aceea sortăm o copie și nu chemăm <code>heroes.sort(...)</code>. Nu avem nevoie de state nou sau de un efect: lista afișată se calculează din catalog și URL.</p>
+</details>
+<p>Încărcarea datelor prin router, autentificarea, code splitting și optimizările de randare pot veni în lecții separate. Traseul de aici este suficient pentru un catalog cu mai multe pagini și date comune.</p>
+
+</section>
+</main>
+<footer>
+  <p><a href="React-Basics.html">&larr; Înapoi la lecția 17 - React Basics</a></p>
+  <p><a href="index.html">Înapoi la pagina principală și la toate lecțiile</a></p>
+  <p><a href="#sus">Înapoi sus &uarr;</a></p>
+  <p class="sursa">Referințe: <a href="https://reactrouter.com/7.18.7/start/declarative/installation">React Router 7, modul declarativ</a> și <a href="https://react.dev/learn">React Learn</a>.</p>
+</footer>
+<script>
+  // Unelte pentru citirea lecției. Aplicația React se rulează în proiectul Vite.
+  document.querySelectorAll("pre > code").forEach((code, index) => {
+    const controls = document.createElement("div");
+    controls.className = "actiuni-cod";
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "secundar";
+    copy.textContent = "Copiază codul";
+    copy.setAttribute("aria-label", `Copiază blocul de cod ${index + 1}`);
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        status.textContent = "Cod copiat.";
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = "Cod selectat. Copiază cu Ctrl+C sau Command+C.";
+      }
+    });
+    controls.append(copy);
+    if (code.dataset.filename) {
+      const download = document.createElement("button");
+      download.type = "button";
+      download.className = "secundar";
+      download.textContent = "Descarcă fișierul";
+      download.setAttribute("aria-label", `Descarcă ${code.dataset.filename}`);
+      download.addEventListener("click", () => {
+        const blob = new Blob([code.textContent + "\n"], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = code.dataset.filename.split("/").pop();
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = `Pune fișierul în ${code.dataset.filename}.`;
+      });
+      controls.append(download);
+    }
+    controls.append(status);
+    code.parentElement.after(controls);
+  });
+</script>
+</body>
+</html>
