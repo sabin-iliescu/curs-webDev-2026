@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Test de evaluare · WebDev 2026</title>
+    <link rel="stylesheet" href="assessment.css">
+    <script defer src="assessment-questions.js"></script>
+    <script defer src="assessment.js"></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+      <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/></symbol>
+      <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+      <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+      <symbol id="stack" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+      <symbol id="list" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="3"/><rect x="9" y="2" width="6" height="4" rx="1" fill="white"/><path d="m8 11 1 1 2-2m3 1h2m-8 5 1 1 2-2m3 1h2"/></symbol>
+      <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
+      <symbol id="practice" viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="4" y="5" width="4" height="14" rx="1"/><rect x="16" y="5" width="4" height="14" rx="1"/><path d="M8 10h8m-8 4h8M4 8H2v8h2m16-8h2v8h-2"/></g></symbol>
+      <symbol id="hat" viewBox="0 0 24 24"><path d="m1 9 11-5 11 5-11 5zM5 11v6q7 5 14 0v-6m3-1v6"/></symbol>
+      <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 4v4l2 1"/></symbol>
+      <symbol id="flag-icon" viewBox="0 0 24 24"><path d="M5 21V4q4-2 8 0t7 0v10q-3 2-7 0t-8 0"/></symbol>
+      <symbol id="web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></symbol>
+      <symbol id="html" viewBox="0 0 24 24"><path d="M4 3h16l-1.6 16L12 21l-6.4-2L4 3zM16 7H8l.5 4h7l-.5 4.5-3 1-3-1-.1-1"/></symbol>
+      <symbol id="css" viewBox="0 0 24 24"><path d="M4 3h16l-1.6 16L12 21l-6.4-2L4 3zM8 7h8l-1 8.5-3 1-3-1-.2-1.5m.7-3h6"/></symbol>
+      <symbol id="js" viewBox="0 0 24 24"><path d="M9 6v10c0 4-5 4-6 1M21 8c-2-4-10-2-7 2 1.6 2 7 2 7 5.5S15 20 13 17" stroke-width="2.6"/></symbol>
+      <symbol id="dom" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></symbol>
+      <symbol id="ajax" viewBox="0 0 24 24"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/></symbol>
+      <symbol id="oop" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></symbol>
+      <symbol id="react" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><g stroke-width="1.5"><ellipse cx="12" cy="12" rx="11" ry="4"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-60 12 12)"/></g></symbol>
+      <symbol id="saved" viewBox="0 0 24 24"><path d="M19 11V5l-3-3H5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h6M8 2v6h7V2M7 21v-8h5m2 5 2 2 5-6"/></symbol>
+    </svg>
+    <header class="topbar">
+      <div class="wrap row">
+        <a class="brand" href="index.html">
+          <span><svg aria-hidden="true"><use href="#code"/></svg></span>
+          WebDev <b>2026</b>
+        </a>
+        <a class="back-link" href="index.html"><svg aria-hidden="true"><use href="#back"/></svg>Înapoi la curs</a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <noscript>Activează JavaScript pentru a rezolva testul.</noscript>
+      <p class="notice" id="storage-warning" role="status" hidden></p>
+      <div id="setup">
+        <header class="hero">
+          <div>
+            <h1 tabindex="-1">Test de evaluare</h1>
+            <ul class="stats">
+              <li><svg aria-hidden="true"><use href="#book"/></svg>17 lecții</li>
+              <li><svg aria-hidden="true"><use href="#stack"/></svg>8 capitole</li>
+              <li><svg aria-hidden="true"><use href="#list"/></svg>100 de întrebări</li>
+            </ul>
+          </div>
+          <img src="assessment.webp" alt="" width="800" height="410">
+        </header>
+
+        <form id="settings" class="columns">
+          <section class="panel configuration">
+            <h2><svg aria-hidden="true"><use href="#sliders"/></svg>Configurează testul</h2>
+            <fieldset>
+              <legend>Mod de lucru</legend>
+              <div class="modes">
+                <label>
+                  <input type="radio" name="mode" value="practice" checked>
+                  <svg aria-hidden="true"><use href="#practice"/></svg>
+                  <strong>Antrenament</strong>
+                  <small>Feedback imediat</small>
+                </label>
+                <label>
+                  <input type="radio" name="mode" value="exam">
+                  <svg aria-hidden="true"><use href="#hat"/></svg>
+                  <strong>Examen</strong>
+                  <small>Rezultate la final</small>
+                </label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Număr de întrebări</legend>
+              <div class="sizes" id="sizes"></div>
+            </fieldset>
+            <div class="clock-settings">
+              <div class="row">
+                <label class="timer-label" for="timed">
+                  <svg aria-hidden="true"><use href="#clock"/></svg>
+                  <span>Cronometru<small id="timer-hint">Fără limită de timp</small></span>
+                </label>
+                <input type="checkbox" role="switch" id="timed" aria-label="Cronometru">
+              </div>
+              <label id="time-limit" hidden>Durată în minute
+                <input id="minutes" type="number" min="1" max="180" required value="90" disabled>
+              </label>
+            </div>
+            <div class="actions">
+              <button type="submit" class="primary" id="start">Începe testul<svg aria-hidden="true"><use href="#next"/></svg></button>
+              <p class="save-hint"><svg aria-hidden="true"><use href="#saved"/></svg>Progresul se salvează automat în acest browser.</p>
+            </div>
+          </section>
+          <section class="panel chapters" aria-labelledby="topics-title">
+            <div class="row">
+              <h2 id="topics-title"><svg aria-hidden="true"><use href="#stack"/></svg>Capitole</h2>
+              <button class="link" id="select-all" type="button">Deselectează tot</button>
+            </div>
+            <p class="muted" id="availability" aria-live="polite"></p>
+            <div id="topics"></div>
+          </section>
+        </form>
+      </div>
+
+      <div id="quiz" hidden>
+        <header class="row session">
+          <h1 tabindex="-1" id="mode-title"></h1>
+          <span class="time" hidden><svg aria-hidden="true"><use href="#clock"/></svg><span role="timer" id="remaining"></span></span>
+          <button type="button" class="outline" id="finish">Finalizează</button>
+        </header>
+        <div class="columns test-layout">
+          <section class="panel question">
+            <div class="row">
+              <p id="question-meta" class="meta"></p>
+              <button type="button" id="flag" class="flag" aria-pressed="false" aria-label="Marchează întrebarea">
+                <svg aria-hidden="true"><use href="#flag-icon"/></svg><span>Marchează</span>
+              </button>
+            </div>
+            <div id="question-body"></div>
+            <div id="feedback" aria-live="polite"></div>
+            <div class="question-actions">
+              <button type="button" id="prev" class="outline"><svg aria-hidden="true"><use href="#back"/></svg>Înapoi</button>
+              <button type="button" id="skip" class="link">Sari peste</button>
+              <button type="button" id="forward" class="primary"></button>
+            </div>
+          </section>
+          <aside class="panel progress">
+            <div class="row"><h2>Progres</h2><strong id="counter"></strong></div>
+            <progress id="bar" aria-label="Întrebări completate"></progress>
+            <nav id="grid" aria-label="Navigare între întrebări"></nav>
+            <div class="key">
+              <span><i class="done"></i>Completată</span><span><i class="marked"></i>Marcată</span>
+              <span id="error-key"><i class="incorrect"></i>Greșită</span>
+            </div>
+            <p class="muted" id="rules"></p>
+            <button type="button" class="link" id="discard">Abandonează testul</button>
+          </aside>
+        </div>
+      </div>
+
+      <div id="results" hidden>
+        <header class="row session">
+          <h1 tabindex="-1">Rezultatul testului</h1>
+          <button type="button" id="restart" class="outline">Test nou</button>
+        </header>
+        <div class="columns summary">
+          <section class="panel score">
+            <h2 id="score-mode"></h2>
+            <p class="big-score" id="score"></p>
+            <p id="grade"></p>
+            <p class="muted" id="breakdown"></p>
+            <button type="button" class="primary" id="retry">Reia întrebările greșite</button>
+          </section>
+          <section class="panel report">
+            <h2>Rezultate pe capitole</h2>
+            <div id="report"></div>
+          </section>
+        </div>
+        <section>
+          <div class="row review-title">
+            <h2>Răspunsurile tale</h2>
+            <select id="filter" aria-label="Filtrează răspunsurile">
+              <option value="all">Toate întrebările</option>
+              <option value="wrong">Greșite și omise</option>
+              <option value="flagged">Marcate</option>
+            </select>
+          </div>
+          <div id="review"></div>
+        </section>
+      </div>
+    </main>
+    <dialog aria-labelledby="dialog-title" aria-describedby="dialog-text">
+      <form method="dialog">
+        <h2 id="dialog-title"></h2>
+        <p id="dialog-text"></p>
+        <div class="row">
+          <button class="outline" value="cancel" autofocus>Înapoi</button>
+          <button class="primary" value="confirm" id="confirm"></button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
