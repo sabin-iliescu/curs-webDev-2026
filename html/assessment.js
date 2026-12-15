@@ -8,8 +8,11 @@ const settings = select("#settings");
 const timerSwitch = select("#timed");
 const minutes = select("#minutes");
 const dialog = select("dialog");
+const examWarning = select("#exam-warning");
 let attempt = null;
 let timerId;
+let warningTimer;
+let examWasHidden = false;
 let canSave = true;
 let practiceSize = "all";
 let practiceTimed = false;
@@ -33,6 +36,10 @@ function chapterIcon(chapter) {
 }
 
 function showPage(id) {
+  document.body.classList.toggle("exam-active", id === "quiz" && attempt.mode === "exam");
+  clearTimeout(warningTimer);
+  examWasHidden = false;
+  examWarning.hidden = true;
   for (const page of ["setup", "quiz", "results"]) {
     select("#" + page).hidden = page !== id;
   }
@@ -272,7 +279,40 @@ function checkTime() {
   return false;
 }
 
-document.addEventListener("visibilitychange", checkTime);
+function warnDuringExam(message) {
+  clearTimeout(warningTimer);
+  examWarning.textContent = message;
+  examWarning.hidden = false;
+  warningTimer = setTimeout(() => {
+    examWarning.hidden = true;
+  }, 5000);
+}
+
+function preventExamCopy(event) {
+  if (!document.body.classList.contains("exam-active")) return;
+  event.preventDefault();
+  warnDuringExam(event.type === "contextmenu"
+    ? "Meniul contextual este dezactivat în timpul examenului."
+    : "Copierea este dezactivată în timpul examenului.");
+}
+
+document.addEventListener("copy", preventExamCopy);
+document.addEventListener("contextmenu", preventExamCopy);
+document.addEventListener("keydown", event => {
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "c") {
+    preventExamCopy(event);
+  }
+});
+document.addEventListener("visibilitychange", () => {
+  if (checkTime() || !document.body.classList.contains("exam-active")) return;
+  if (document.hidden) {
+    examWasHidden = true;
+  } else if (examWasHidden) {
+    examWasHidden = false;
+    warnDuringExam("Ai părăsit pagina examenului. Rămâi în această filă până la finalul testului.");
+  }
+});
+
 document.addEventListener("click", event => {
   if (checkTime()) {
     event.preventDefault();

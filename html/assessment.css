@@ -322,6 +322,26 @@ code { font: inherit; }
   overflow-wrap: anywhere;
 }
 .notice { margin: 0 0 20px; background: #fff1d2; }
+.exam-active #question-body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#exam-warning {
+  position: fixed;
+  z-index: 1;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(92vw, 520px);
+  padding: 12px 18px;
+  border: 1px solid #e8ba5b;
+  color: #774209;
+  font-weight: 650;
+  box-shadow: 0 4px 16px #3928051a;
+  pointer-events: none;
+}
 .explanation p { margin: 5px 0 9px; }
 .explanation a { font-weight: 650; }
 .question-actions {
